@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level Up</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23251c5c'/%3E%3Cg fill='%237CFF6B'%3E%3Crect x='14' y='4' width='4' height='4'/%3E%3Crect x='10' y='8' width='12' height='4'/%3E%3Crect x='6' y='12' width='20' height='4'/%3E%3Crect x='2' y='16' width='28' height='4'/%3E%3Crect x='11' y='20' width='10' height='8'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#140f33; --bg2:#1d1650; --card:#251c5c; --edge:#3b3090;
+    --lime:#7CFF6B; --cyan:#3DE0FF; --yellow:#FFD23F; --pink:#FF5FA2;
+    --text:#ffffff; --muted:#cfc9ff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    background:
+      radial-gradient(1100px 560px at 15% -10%,#2b2180 0%,transparent 60%),
+      radial-gradient(900px 500px at 110% 5%,#3a1460 0%,transparent 55%),
+      var(--bg);
+    color:var(--text); min-height:100vh; line-height:1.45; font-size:18px;
+    display:flex; flex-direction:column;
+  }
+  main{flex:1;max-width:1080px;width:100%;margin:0 auto;padding:40px 20px 30px;text-align:center}
+  .badge{width:96px;height:96px;margin:0 auto 10px;display:block}
+  h1{margin:0;font-size:clamp(52px,9vw,96px);font-weight:900;letter-spacing:.06em;color:var(--lime);text-shadow:0 6px 0 #2f8a28}
+  .lead{font-size:clamp(20px,2.4vw,26px);color:var(--muted);margin:10px 0 34px}
+  .map{list-style:none;padding:0;margin:0 auto 38px;display:flex;justify-content:center;flex-wrap:wrap;gap:14px;position:relative}
+  .node{width:150px;background:var(--card);border:3px solid var(--edge);border-radius:20px;padding:14px 10px;position:relative}
+  .node .icon{font-size:30px;display:block;margin-bottom:4px}
+  .node .w{display:block;font-size:14px;font-weight:800;color:var(--yellow);text-transform:uppercase;letter-spacing:.08em}
+  .node .n{display:block;font-weight:900;font-size:18px}
+  .node.open{border-color:var(--lime);box-shadow:0 0 0 6px rgba(124,255,107,.15);animation:pulse 2.2s ease-in-out infinite}
+  .node.locked{opacity:.75}
+  .node.ks4{border-color:var(--pink);border-style:dashed}
+  .node.ks4 .w{color:var(--pink)}
+  @keyframes pulse{50%{box-shadow:0 0 0 12px rgba(124,255,107,.06)}}
+  .cta{display:inline-flex;align-items:center;gap:10px;background:var(--cyan);color:#120d36;font-weight:900;font-size:22px;
+       text-decoration:none;padding:16px 26px;border-radius:16px;box-shadow:0 5px 0 #1a8aa3}
+  .cta:active{transform:translateY(3px);box-shadow:0 2px 0 #1a8aa3}
+  .cta:focus-visible{outline:4px solid var(--yellow);outline-offset:4px}
+  .note{color:var(--muted);font-size:16px;margin-top:14px}
+  footer{text-align:center;color:var(--muted);font-size:15px;padding:18px}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <svg class="badge" viewBox="0 0 32 32" aria-hidden="true">
+    <rect width="32" height="32" rx="7" fill="#251c5c"/>
+    <g fill="#7CFF6B">
+      <rect x="14" y="4" width="4" height="4"/>
+      <rect x="10" y="8" width="12" height="4"/>
+      <rect x="6" y="12" width="20" height="4"/>
+      <rect x="2" y="16" width="28" height="4"/>
+      <rect x="11" y="20" width="10" height="8"/>
+    </g>
+  </svg>
+  <h1>LEVEL UP</h1>
+  <p class="lead">Your ICT adventure starts in January.</p>
+
+  <ol class="map" aria-label="The Level Up map">
+    <li class="node open"><span class="icon" aria-hidden="true">&#127937;</span><span class="w">Start</span><span class="n">Start Line</span></li>
+    <li class="node locked"><span class="icon" aria-hidden="true">&#128274;</span><span class="w">World 1</span><span class="n">Know Your Kit</span></li>
+    <li class="node locked"><span class="icon" aria-hidden="true">&#128274;</span><span class="w">World 2</span><span class="n">Safe Online</span></li>
+    <li class="node locked"><span class="icon" aria-hidden="true">&#128274;</span><span class="w">World 3</span><span class="n">Create</span></li>
+    <li class="node locked"><span class="icon" aria-hidden="true">&#128274;</span><span class="w">World 4</span><span class="n">Numbers</span></li>
+    <li class="node locked ks4"><span class="icon" aria-hidden="true">&#128274;</span><span class="w">Secret world</span><span class="n">KS4</span></li>
+  </ol>
+
+  <a class="cta" href="test/">Check my laptop &#10140;</a>
+  <p class="note">Takes about 3 minutes.</p>
+</main>
+<footer>Level Up &copy; 2026 Declan Duddy. All rights reserved.</footer>
+</body>
+</html>

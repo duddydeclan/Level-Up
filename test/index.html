@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level Up | Laptop check</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23251c5c'/%3E%3Cg fill='%237CFF6B'%3E%3Crect x='14' y='4' width='4' height='4'/%3E%3Crect x='10' y='8' width='12' height='4'/%3E%3Crect x='6' y='12' width='20' height='4'/%3E%3Crect x='2' y='16' width='28' height='4'/%3E%3Crect x='11' y='20' width='10' height='8'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#140f33; --bg2:#1d1650; --card:#251c5c; --edge:#3b3090;
+    --lime:#7CFF6B; --cyan:#3DE0FF; --yellow:#FFD23F; --pink:#FF5FA2; --red:#FF6B6B;
+    --text:#ffffff; --muted:#cfc9ff; --radius:20px;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    background:
+      radial-gradient(1100px 560px at 15% -10%,#2b2180 0%,transparent 60%),
+      radial-gradient(900px 500px at 110% 5%,#3a1460 0%,transparent 55%),
+      var(--bg);
+    color:var(--text); min-height:100vh; line-height:1.45; font-size:18px;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:22px 20px 48px}
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.06em;font-size:28px;color:var(--lime);text-decoration:none}
+  .logo svg{width:44px;height:44px;flex:none}
+  .tag{margin-left:auto;background:var(--card);border:2px solid var(--edge);border-radius:999px;padding:6px 14px;font-weight:800;color:var(--cyan)}
+  h1{font-size:clamp(30px,4.2vw,44px);margin:18px 0 4px;font-weight:900}
+  .lead{color:var(--muted);margin:0 0 18px;font-size:19px}
+  .summary{
+    background:var(--card);border:2px solid var(--edge);border-radius:var(--radius);
+    padding:14px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    position:sticky;top:8px;z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.35)
+  }
+  .count{font-weight:900;font-size:22px;white-space:nowrap}
+  .bar{flex:1 1 220px;height:20px;background:#120d40;border-radius:999px;overflow:hidden;border:2px solid var(--edge)}
+  .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--lime),#c6ff5e);transition:width .5s}
+  .probs{font-weight:800;color:#ffb3b3;white-space:nowrap}
+  .grid{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px;align-items:start}
+  .card{background:var(--card);border:2px solid var(--edge);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:12px}
+  .card.pass{border-color:var(--lime)}
+  .card.fail{border-color:var(--red)}
+  .head{display:flex;align-items:center;gap:12px}
+  .num{width:42px;height:42px;border-radius:12px;background:var(--bg2);border:2px solid var(--edge);display:grid;place-items:center;font-weight:900;color:var(--yellow);flex:none;font-size:20px}
+  .card h2{margin:0;font-size:22px;font-weight:900}
+  .card p{margin:0;color:var(--muted)}
+  .chip{align-self:flex-start;border-radius:999px;padding:6px 12px;font-weight:800;font-size:16px;background:#120d40;border:2px solid var(--edge);color:var(--muted)}
+  .chip.pass{background:rgba(124,255,107,.14);border-color:var(--lime);color:var(--lime)}
+  .chip.fail{background:rgba(255,107,107,.14);border-color:var(--red);color:#ffc2c2}
+  .chip.working{border-color:var(--cyan);color:var(--cyan)}
+  .btns{display:flex;gap:10px;flex-wrap:wrap}
+  button{
+    font:inherit;font-weight:800;border:0;border-radius:14px;padding:12px 18px;min-height:52px;
+    cursor:pointer;color:#120d36;background:var(--cyan);box-shadow:0 4px 0 #1a8aa3;transition:transform .08s
+  }
+  button:active{transform:translateY(3px);box-shadow:0 1px 0 #1a8aa3}
+  button.yes{background:var(--lime);box-shadow:0 4px 0 #3c9e34}
+  button.no{background:#ffc2c2;box-shadow:0 4px 0 #b55a5a}
+  button.ghost{background:transparent;color:var(--muted);box-shadow:none;border:2px solid var(--edge);min-height:44px;padding:8px 14px;font-size:16px}
+  button:focus-visible,a:focus-visible,summary:focus-visible{outline:4px solid var(--yellow);outline-offset:3px}
+  button[hidden]{display:none}
+  video{width:100%;border-radius:14px;background:#000;aspect-ratio:16/9;display:block}
+  .small{font-size:15px;color:var(--muted)}
+  .code{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .target{font-size:28px;letter-spacing:6px;background:var(--bg2);border-radius:14px;padding:4px 12px;border:2px solid var(--edge)}
+  .slots{display:flex;gap:8px}
+  .slot{width:56px;height:56px;border-radius:14px;border:3px dashed var(--edge);display:grid;place-items:center;font-size:32px;background:var(--bg2)}
+  .pics{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+  .pics button{font-size:30px;padding:4px;min-height:60px;background:#f3f0ff;box-shadow:0 4px 0 #9a90d8}
+  .shake{animation:shake .45s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+  .finish{display:none;margin-top:20px;background:linear-gradient(135deg,#2f2490,#4a1d7a);border:3px solid var(--lime);border-radius:var(--radius);padding:22px;text-align:center}
+  .finish.show{display:block}
+  .finish h2{margin:0 0 6px;font-size:32px;font-weight:900;color:var(--lime)}
+  .finish p{margin:4px 0;font-size:20px}
+  details{background:var(--bg2);border:2px solid var(--edge);border-radius:16px;padding:12px 16px;margin-top:22px}
+  summary{cursor:pointer;font-weight:800}
+  details ul{margin:10px 0;padding-left:20px;color:var(--muted)}
+  footer{margin-top:22px;color:var(--muted);font-size:15px;text-align:center}
+  .confetti{position:fixed;top:-20px;width:10px;height:16px;border-radius:3px;z-index:50;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+  @media (max-width:420px){.pics{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="../" aria-label="Level Up home">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="7" fill="#251c5c"/>
+        <g fill="#7CFF6B">
+          <rect x="14" y="4" width="4" height="4"/>
+          <rect x="10" y="8" width="12" height="4"/>
+          <rect x="6" y="12" width="20" height="4"/>
+          <rect x="2" y="16" width="28" height="4"/>
+          <rect x="11" y="20" width="10" height="8"/>
+        </g>
+      </svg>
+      LEVEL UP
+    </a>
+    <span class="tag">Laptop check</span>
+  </header>
+
+  <h1>Help us test Level Up</h1>
+  <p class="lead">Work through the 7 checks. It takes about 3 minutes.</p>
+
+  <div class="summary" role="status" aria-live="polite">
+    <span class="count" id="count">0 of 7 done</span>
+    <span class="bar" aria-hidden="true"><i id="barfill"></i></span>
+    <span class="probs" id="probs"></span>
+  </div>
+
+  <section class="finish" id="finish" aria-live="polite">
+    <h2 id="finish-title">All done!</h2>
+    <p id="finish-text">Thanks for testing Level Up.</p>
+    <p><strong>Show this screen to your teacher.</strong></p>
+  </section>
+
+  <ol class="grid">
+    <li class="card" id="card-open">
+      <div class="head"><span class="num">1</span><h2>Website opens</h2></div>
+      <p>If you can read this, the website works on this laptop.</p>
+      <span class="chip" id="chip-open">Checking</span>
+    </li>
+
+    <li class="card" id="card-video">
+      <div class="head"><span class="num">2</span><h2>Video plays</h2></div>
+      <p>Press play on the video.</p>
+      <video id="clip" src="clip.mp4" poster="clip-poster.jpg" controls playsinline preload="metadata">
+        Your browser can't show this video.
+      </video>
+      <div class="btns"><button class="ghost" id="video-no" type="button">It won't play</button></div>
+      <span class="chip" id="chip-video">Not done yet</span>
+    </li>
+
+    <li class="card" id="card-sound">
+      <div class="head"><span class="num">3</span><h2>Sound works</h2></div>
+      <p>Did you hear 3 beeps in the video?</p>
+      <div class="btns">
+        <button class="yes" id="sound-yes" type="button">Yes</button>
+        <button class="no" id="sound-no" type="button">No</button>
+      </div>
+      <span class="chip" id="chip-sound">Not done yet</span>
+    </li>
+
+    <li class="card" id="card-voice">
+      <div class="head"><span class="num">4</span><h2>Read aloud</h2></div>
+      <p>Press the button. The laptop should talk to you.</p>
+      <div class="btns">
+        <button id="voice-go" type="button">&#128266; Read to me</button>
+      </div>
+      <div class="btns" id="voice-answer" hidden>
+        <button class="yes" id="voice-yes" type="button">I heard it</button>
+        <button class="no" id="voice-no" type="button">I heard nothing</button>
+      </div>
+      <span class="small" id="voice-info"></span>
+      <span class="chip" id="chip-voice">Not done yet</span>
+    </li>
+
+    <li class="card" id="card-save">
+      <div class="head"><span class="num">5</span><h2>Save progress</h2></div>
+      <p>Checks that Level Up can save your stars on this laptop.</p>
+      <span class="chip" id="chip-save">Checking</span>
+    </li>
+
+    <li class="card" id="card-remember">
+      <div class="head"><span class="num">6</span><h2>Remember me</h2></div>
+      <p id="remember-text">Checks that the laptop remembers you after you sign out.</p>
+      <span class="chip" id="chip-remember">Checking</span>
+    </li>
+
+    <li class="card" id="card-code">
+      <div class="head"><span class="num">7</span><h2>Picture code</h2></div>
+      <div class="code">
+        <span>Tap these in order:</span>
+        <span class="target" aria-label="rocket, star, pizza">&#128640;&#11088;&#127829;</span>
+      </div>
+      <div class="slots" id="slots" aria-label="Your code">
+        <span class="slot"></span><span class="slot"></span><span class="slot"></span>
+      </div>
+      <div class="pics" id="pics"></div>
+      <div class="btns"><button class="ghost" id="code-skip" type="button">Skip</button></div>
+      <span class="chip" id="chip-code">Not done yet</span>
+    </li>
+  </ol>
+
+  <details>
+    <summary>For staff</summary>
+    <ul>
+      <li>Nothing on this page is sent anywhere. It only checks this laptop and browser.</li>
+      <li>Check 6 needs a second visit: sign out, sign back in, then open this page again.</li>
+      <li id="device"></li>
+    </ul>
+    <button class="ghost" id="reset" type="button">Reset this laptop's check</button>
+  </details>
+
+  <footer>Level Up &copy; 2026 Declan Duddy. All rights reserved.</footer>
+</div>
+
+<noscript><p style="text-align:center;color:#fff">This page needs JavaScript switched on.</p></noscript>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "levelup-check";
+  var SESSION_KEY = "levelup-session";
+  var ORDER = ["open","video","sound","voice","save","remember","code"];
+  var LABELS = {pending:"Not done yet", working:"Checking", pass:"✅ Works", fail:"❌ Problem"};
+  var state = {};
+  ORDER.forEach(function(k){ state[k] = "pending"; });
+  var rec = null;
+  var saveOK = false;
+  var celebrated = false;
+
+  function $(id){ return document.getElementById(id); }
+
+  function persist(){
+    if (!saveOK || !rec) return;
+    try { localStorage.setItem(KEY, JSON.stringify(rec)); } catch(e) {}
+  }
+
+  function setStatus(id, s, msg){
+    state[id] = s;
+    var chip = $("chip-" + id), card = $("card-" + id);
+    chip.className = "chip " + s;
+    chip.textContent = msg ? (s === "pass" ? "✅ " : s === "fail" ? "❌ " : "") + msg : LABELS[s];
+    card.classList.remove("pass","fail");
+    if (s === "pass" || s === "fail") card.classList.add(s);
+    if (rec && (id === "video" || id === "sound" || id === "voice" || id === "code") && (s === "pass" || s === "fail")) {
+      rec.results = rec.results || {};
+      rec.results[id] = s;
+      persist();
+    }
+    update();
+  }
+
+  function update(){
+    var done = 0, probs = 0;
+    ORDER.forEach(function(k){
+      if (state[k] === "pass" || state[k] === "fail") done++;
+      if (state[k] === "fail") probs++;
+    });
+    $("count").textContent = done + " of 7 done";
+    $("barfill").style.width = (done / 7 * 100) + "%";
+    $("probs").textContent = probs ? probs + (probs === 1 ? " problem" : " problems") : "";
+    var fin = $("finish");
+    var onlyRememberLeft = done === 6 && state.remember === "pending";
+    if (done === 7) {
+      $("finish-title").textContent = probs ? "All done!" : "All done! Everything works!";
+      $("finish-text").textContent = probs
+        ? (7 - probs) + " checks work and " + probs + (probs === 1 ? " needs" : " need") + " looking at. Thanks for testing Level Up."
+        : "Thanks for testing Level Up.";
+      fin.classList.add("show");
+      if (!celebrated) { celebrated = true; confetti(); }
+    } else if (onlyRememberLeft) {
+      $("finish-title").textContent = "Nearly there!";
+      $("finish-text").textContent = "Last step: sign out of the laptop, sign back in, then open this page again.";
+      fin.classList.add("show");
+    } else {
+      fin.classList.remove("show");
+    }
+  }
+
+  function confetti(){
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var colours = ["#7CFF6B","#3DE0FF","#FFD23F","#FF5FA2","#ffffff"];
+    for (var i = 0; i < 70; i++) {
+      var c = document.createElement("span");
+      c.className = "confetti";
+      c.style.left = Math.random() * 100 + "vw";
+      c.style.background = colours[i % colours.length];
+      c.style.animationDuration = (2 + Math.random() * 2) + "s";
+      c.style.animationDelay = Math.random() * 0.6 + "s";
+      document.body.appendChild(c);
+      setTimeout((function(el){ return function(){ el.remove(); }; })(c), 5000);
+    }
+  }
+
+  function fmt(iso){
+    try {
+      return new Date(iso).toLocaleString("en-GB", {weekday:"short", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"});
+    } catch(e) { return iso; }
+  }
+
+  // 1. Website opens
+  setStatus("open", "pass", "Works");
+
+  // 5. Save progress
+  try {
+    localStorage.setItem("levelup-test", "1");
+    saveOK = localStorage.getItem("levelup-test") === "1";
+    localStorage.removeItem("levelup-test");
+  } catch(e) { saveOK = false; }
+  if (saveOK) setStatus("save", "pass", "Saving works");
+  else setStatus("save", "fail", "Saving is switched off");
+
+  // 6. Remember me
+  var newSession = true;
+  try { newSession = !sessionStorage.getItem(SESSION_KEY); sessionStorage.setItem(SESSION_KEY, "1"); } catch(e) {}
+  if (!saveOK) {
+    setStatus("remember", "fail", "Can't remember without saving");
+    $("remember-text").textContent = "This laptop can't save. Picture codes will cover this.";
+  } else {
+    try { rec = JSON.parse(localStorage.getItem(KEY)); } catch(e) { rec = null; }
+    var now = new Date().toISOString();
+    if (!rec || !rec.first) {
+      rec = {first: now, visits: 1, remembered: false, results: {}};
+      persist();
+    } else if (newSession) {
+      rec.visits = (rec.visits || 1) + 1;
+      rec.remembered = true;
+      persist();
+    }
+    if (rec.remembered) {
+      setStatus("remember", "pass", "Remembered from " + fmt(rec.first));
+      $("remember-text").textContent = "The laptop remembered your first visit.";
+    } else {
+      setStatus("remember", "pending");
+      $("remember-text").textContent = "Do this one last: sign out of the laptop, sign back in, then open this page again.";
+    }
+    // Bring back answers from a previous visit
+    var r = rec.results || {};
+    ["video","sound","voice","code"].forEach(function(k){
+      if (r[k] === "pass") setStatus(k, "pass", "Worked last time");
+      if (r[k] === "fail") setStatus(k, "fail", "Problem last time");
+    });
+  }
+
+  // 2. Video
+  var v = $("clip");
+  v.addEventListener("play", function(){ if (state.video !== "pass") setStatus("video", "working", "Playing"); });
+  v.addEventListener("timeupdate", function(){ if (v.currentTime >= 1 && state.video !== "pass") setStatus("video", "pass", "The video plays"); });
+  v.addEventListener("error", function(){ setStatus("video", "fail", "Video blocked or won't load"); });
+  $("video-no").addEventListener("click", function(){ setStatus("video", "fail", "Video won't play"); });
+
+  // 3. Sound
+  $("sound-yes").addEventListener("click", function(){ setStatus("sound", "pass", "Sound works"); });
+  $("sound-no").addEventListener("click", function(){ setStatus("sound", "fail", "No sound: check volume or headphones"); });
+
+  // 4. Read aloud
+  function pickVoice(){
+    var voices = window.speechSynthesis.getVoices() || [];
+    var en = voices.filter(function(x){ return /^en/i.test(x.lang); });
+    return en.filter(function(x){ return x.localService && /GB/i.test(x.lang); })[0]
+      || en.filter(function(x){ return x.localService; })[0]
+      || en.filter(function(x){ return /GB/i.test(x.lang); })[0]
+      || en[0] || voices[0] || null;
+  }
+  if ("speechSynthesis" in window) { window.speechSynthesis.onvoiceschanged = function(){}; window.speechSynthesis.getVoices(); }
+  $("voice-go").addEventListener("click", function(){
+    if (!("speechSynthesis" in window)) { setStatus("voice", "fail", "This browser can't read aloud"); return; }
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance("Level Up. Laptop check. If you can hear me, press I heard it.");
+      var voice = pickVoice();
+      if (voice) { u.voice = voice; u.lang = voice.lang; } else { u.lang = "en-GB"; }
+      u.rate = 0.95;
+      u.onerror = function(e){ if (e && e.error && e.error !== "interrupted" && e.error !== "canceled") setStatus("voice", "fail", "Read aloud error: " + e.error); };
+      window.speechSynthesis.speak(u);
+      $("voice-info").textContent = voice ? "Voice: " + voice.name : "Voice: browser default";
+      $("voice-answer").hidden = false;
+      if (state.voice !== "pass") setStatus("voice", "working", "Listening");
+    } catch(err) {
+      setStatus("voice", "fail", "This browser can't read aloud");
+    }
+  });
+  $("voice-yes").addEventListener("click", function(){ setStatus("voice", "pass", "Read aloud works"); });
+  $("voice-no").addEventListener("click", function(){ setStatus("voice", "fail", "No voice heard"); });
+
+  // 7. Picture code
+  var TARGET = ["🚀","⭐","🍕"];
+  var OPTIONS = [
+    ["⚽","football"],["🚀","rocket"],["🐶","dog"],
+    ["⭐","star"],["🎮","game controller"],["🍕","pizza"]
+  ];
+  var entered = [];
+  var pics = $("pics"), slots = $("slots").children;
+  OPTIONS.forEach(function(o){
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = o[0]; b.setAttribute("aria-label", o[1]);
+    b.addEventListener("click", function(){ tap(o[0]); });
+    pics.appendChild(b);
+  });
+  function drawSlots(){ for (var i = 0; i < 3; i++) slots[i].textContent = entered[i] || ""; }
+  function tap(sym){
+    if (state.code === "pass" || entered.length >= 3) return;
+    entered.push(sym); drawSlots();
+    if (entered.length === 3) {
+      if (entered.join("") === TARGET.join("")) {
+        setStatus("code", "pass", "Code accepted");
+      } else {
+        var s = $("slots"); s.classList.remove("shake"); void s.offsetWidth; s.classList.add("shake");
+        setStatus("code", "working", "Not quite, try again");
+        setTimeout(function(){ entered = []; drawSlots(); }, 900);
+      }
+    }
+  }
+  $("code-skip").addEventListener("click", function(){ setStatus("code", "fail", "Skipped"); });
+
+  // Staff details
+  var ua = navigator.userAgent, browser = "Unknown browser";
+  if (/Edg\//.test(ua)) browser = "Microsoft Edge";
+  else if (/Chrome\//.test(ua)) browser = "Google Chrome";
+  else if (/Firefox\//.test(ua)) browser = "Firefox";
+  else if (/Safari\//.test(ua)) browser = "Safari";
+  $("device").textContent = "This laptop: " + browser + ", screen " + screen.width + " x " + screen.height + ", checked " + fmt(new Date().toISOString()) + ".";
+  $("reset").addEventListener("click", function(){
+    try { localStorage.removeItem(KEY); sessionStorage.removeItem(SESSION_KEY); } catch(e) {}
+    location.reload();
+  });
+
+  update();
+})();
+</script>
+</body>
+</html>
