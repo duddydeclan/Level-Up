@@ -4,8 +4,8 @@ A game-style ICT learning platform for KS3 pupils. Pupils travel a video game ma
 
 ## Pages
 
-- Home: https://duddydeclan.github.io/level-up/
-- Laptop check: https://duddydeclan.github.io/level-up/test/
+- Home: https://duddydeclan.github.io/Level-Up/
+- Laptop check: https://duddydeclan.github.io/Level-Up/test/
 
 ## Privacy
 
