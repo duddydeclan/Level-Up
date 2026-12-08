@@ -223,7 +223,7 @@
     return el("div", { class: "star-row", "aria-label": n + " of " + max + " stars" }, s);
   }
   function typeIcon(t) {
-    return { watch: "👀", quiz: "❓", sort: "🗂️", label: "🏷️", match: "🔗", practical: "🛠️", keys: "⌨️", boss: "⚔️" }[t] || "▶";
+    return { watch: "👀", quiz: "❓", sort: "🗂️", label: "🏷️", match: "🔗", practical: "🛠️", keys: "⌨️", boss: "⚔️", spot: "🚩" }[t] || "▶";
   }
 
   /* ================= Progress maths ================= */
@@ -988,7 +988,7 @@
       } else if (kind === "m") {
         var pair = (ms.pairs || []).filter(function (x) { return x.a === rest; })[0];
         if (!pair) return;
-        q = { q: "What is a " + pair.a + " file?", a: pair.b,
+        q = { q: (ms.ask || "What does {a} mean?").replace("{a}", pair.a), a: pair.b,
           w: shuffle(ms.pairs.filter(function (x) { return x !== pair; }).map(function (x) { return x.b; })).slice(0, 3), hint: ms.hint };
         REF.set(q, REF.get(pair));
       }
@@ -1467,7 +1467,7 @@
     var picked = null, matched = 0;
     var fb = feedbackEl();
     shuffle(pairs).forEach(function (p) {
-      var b = el("button", { class: "match-item mono", type: "button" }, p.a);
+      var b = el("button", { class: "match-item" + (ms.mono ? " mono" : " term"), type: "button" }, p.a);
       b._p = p;
       b.addEventListener("click", function () {
         if (b.classList.contains("done")) return;
@@ -1480,7 +1480,7 @@
       var b = el("button", { class: "match-item", type: "button" }, optionContent(p.b));
       b.addEventListener("click", function () {
         if (b.classList.contains("done")) return;
-        if (!picked) { setFb(fb, "hint", "Tap a file ending on the left first."); return; }
+        if (!picked) { setFb(fb, "hint", tapWord(true) + " one on the left first."); return; }
         if (picked._p === p) {
           picked.classList.remove("selected");
           picked.classList.add("done"); b.classList.add("done");
@@ -1498,9 +1498,51 @@
       rightCol.appendChild(b);
     });
     root.appendChild(el("div", { class: "task-head" }, el("h2", { class: "q-text" }, ms.prompt), sayBtn(ms.prompt)));
-    root.appendChild(el("p", { class: "tip" }, "Tap one on the left, then its match on the right."));
+    root.appendChild(el("p", { class: "tip" }, tapWord(true) + " one on the left, then its match on the right."));
     root.appendChild(el("div", { class: "match-grid" }, leftCol, rightCol));
     root.appendChild(fb);
+  };
+
+  /* Spot the red flags on a pretend page. Each part can be tapped; only some are red flags. */
+  ENGINES.spot = function (root, ms, done) {
+    var need = countFor(ms.counts, ms.flags.length);
+    var found = {}, nFound = 0;
+    var fb = feedbackEl();
+    var counter = el("p", { class: "spot-count" });
+    var finishRow = el("div", { class: "row center" });
+    function setCount() { counter.textContent = "🚩 Red flags found: " + nFound + " of " + need; }
+    var bar = el("div", { class: "mock-bar" }, el("span", { class: "mock-dots", "aria-hidden": "true" }, "● ● ●"));
+    var body = el("div", { class: "mock-body" });
+    ms.parts.forEach(function (p) {
+      var b = el("button", { class: "mock-part mock-" + p.role, type: "button" }, p.text);
+      b.addEventListener("click", function () {
+        if (nFound >= need) return;
+        if (p.flag) {
+          if (found[p.flag]) { setFb(fb, "neutral", "You've already found that one."); return; }
+          found[p.flag] = true; nFound++;
+          b.classList.add("flagged");
+          var f = ms.flags.filter(function (x) { return x.id === p.flag; })[0];
+          sfx("good"); setFb(fb, "good", "🚩 " + f.label + ". " + f.why);
+          setCount();
+          if (nFound >= need) {
+            finishRow.appendChild(el("div", { class: "banner good" }, "Great detective work! You'd never fall for this one."));
+            finishRow.appendChild(el("button", { class: "btn big lime", type: "button", onclick: done }, "Finish ✅"));
+          }
+        } else {
+          sfx("soft");
+          b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+          setFb(fb, "hint", "That part looks normal. Keep looking.");
+        }
+      });
+      (p.role === "url" ? bar : body).appendChild(b);
+    });
+    root.appendChild(el("div", { class: "task-head" }, el("h2", { class: "q-text" }, ms.prompt), sayBtn(ms.prompt)));
+    root.appendChild(el("p", { class: "tip" }, "It's pretend, so it's safe to " + tapWord(false) + " anything. " + tapWord(true) + " the parts that look wrong."));
+    root.appendChild(counter);
+    root.appendChild(el("div", { class: "mock", role: "group", "aria-label": "Pretend web page" }, bar, body));
+    root.appendChild(fb);
+    root.appendChild(finishRow);
+    setCount();
   };
 
   ENGINES.practical = function (root, ms, done) {

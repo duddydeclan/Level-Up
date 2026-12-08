@@ -116,7 +116,28 @@ window.LU_CONTENT = {
     { w: "space", d: "The longest key on the keyboard." },
     { w: "input", d: "Information that goes INTO a computer." },
     { w: "crash", d: "When an app or computer suddenly stops working." },
-    { w: "video", d: "Moving pictures you can watch and share." }
+    { w: "video", d: "Moving pictures you can watch and share." },
+    { w: "abort", d: "Stop a task before it finishes." },
+    { w: "block", d: "Stop someone from contacting you online." },
+    { w: "cache", d: "Saved copies of web pages that help them load faster." },
+    { w: "close", d: "Shut a window or an app." },
+    { w: "debug", d: "Find and fix mistakes in a program." },
+    { w: "erase", d: "Rub out or delete completely." },
+    { w: "field", d: "One box on a form where you type something." },
+    { w: "forum", d: "A website where people post questions and replies." },
+    { w: "frame", d: "One single picture in a video or animation." },
+    { w: "image", d: "A picture on a computer." },
+    { w: "laser", d: "A type of printer that uses toner and a beam of light." },
+    { w: "layer", d: "Part of a picture you can edit on its own, stacked like sheets of paper." },
+    { w: "macro", d: "A recorded set of steps you can play back to save time." },
+    { w: "media", d: "Pictures, sound and video." },
+    { w: "modem", d: "A box that connects your home to the internet." },
+    { w: "paint", d: "A simple app for drawing pictures." },
+    { w: "patch", d: "An update that fixes a problem in software." },
+    { w: "query", d: "A question you ask a database." },
+    { w: "queue", d: "Jobs waiting in a line, like documents waiting to print." },
+    { w: "reset", d: "Start again with the original settings." },
+    { w: "table", d: "Information set out in rows and columns." }
   ],
 
   /* ---------------- Worlds ---------------- */
@@ -249,7 +270,7 @@ window.LU_CONTENT = {
             }
           ],
           side: {
-            id: "side", type: "match", title: "Match the file", e: ["Explore"],
+            id: "side", type: "match", title: "Match the file", e: ["Explore"], mono: true, ask: "What is a {a} file?",
             prompt: "Match each file ending to what it is.",
             hint: "Think about which app would open it.",
             pairs: [
@@ -341,9 +362,236 @@ window.LU_CONTENT = {
       ]
     },
     {
-      id: "w2", num: 2, name: "Safe Online", icon: "🛡️", colour: "#7CFF6B", status: "soon",
+      id: "w2", num: 2, name: "Safe Online", icon: "🛡️", colour: "#7CFF6B", status: "open",
       ocn: "Being Safe and Responsible Online", code: ["⚽", "🍩", "⭐"],
-      intro: "Passwords, scams, group chats and spotting what's real.", levels: []
+      intro: "Passwords, group chats, fake news and scams. Stay safe and smart online.",
+      levels: [
+        {
+          id: "w2l1", title: "Lock it down", icon: "🔐",
+          missions: [
+            {
+              id: "m1", type: "watch", title: "Staying safe online", e: ["Exchange"],
+              video: null,
+              cards: [
+                { pic: "🛡️", text: "E-Safety means Electronic Safety: staying safe and smart when you use the internet." },
+                { pic: "🔒", text: "Keep personal information private. That means your address, phone number, school and passwords." },
+                { pic: "🔑", text: "A strong password is long. Use at least 12 characters, or three random words." },
+                { pic: "🤐", text: "Never share your password, not even with your best mate." },
+                { pic: "🔁", text: "Use a different password for each account, so one leak doesn't unlock everything." }
+              ],
+              questions: [
+                { q: "What does E-Safety mean?", a: "Staying safe and smart online", w: ["Turning your phone off", "A type of virus", "Only emailing safely"], hint: "The E stands for Electronic." },
+                { q: "Which of these should you keep private?", a: "🏠 Your home address", w: ["🍕 Your favourite food", "🎨 Your favourite colour", "🎬 Your favourite film"], hint: "Could a stranger use it to find you?" },
+                { q: "Who should know your password?", a: "Only you, and maybe a parent or carer", w: ["Your whole class", "Anyone who asks nicely", "Your best mate"], hint: "A password is like a toothbrush. Don't share it." }
+              ]
+            },
+            {
+              id: "m2", type: "sort", title: "Strong or weak?", e: ["Explore", "Evaluate"],
+              prompt: "Is each password STRONG or WEAK?",
+              hint: "Strong passwords are long and hard to guess. Names, birthdays, teams and 123 are easy to guess.",
+              buckets: [
+                { id: "strong", label: "Strong", pic: "💪", sub: "hard to guess" },
+                { id: "weak", label: "Weak", pic: "😬", sub: "easy to guess" }
+              ],
+              cards: [
+                { t: "correct-pony-battery-staple", pic: "🔑", b: "strong" }, { t: "123456", pic: "🔑", b: "weak" },
+                { t: "7#kP!zR9@xW2qLmv", pic: "🔑", b: "strong" }, { t: "password1", pic: "🔑", b: "weak" },
+                { t: "PurpleTrainBiscuit", pic: "🔑", b: "strong" }, { t: "Emma2011", pic: "🔑", b: "weak" },
+                { t: "SockRocketGarden7", pic: "🔑", b: "strong" }, { t: "Hotspur#1", pic: "🔑", b: "weak" },
+                { t: "qwerty", pic: "🔑", b: "weak" }
+              ],
+              counts: { chilled: 4, normal: 6, spicy: 9 }
+            },
+            {
+              id: "m3", type: "quiz", title: "Password rules", e: ["Exchange"],
+              questions: [
+                { q: "How long should a strong password be?", a: "At least 12 characters", w: ["As short as possible", "Just your first name", "3 letters"], hint: "Longer passwords are harder to crack." },
+                { q: "Should you use the same password for everything?", a: "No, use a different one for each account", w: ["Only for games", "Yes, it's easier to remember", "Yes, if it has a number in it"], hint: "If one gets leaked, the others stay safe." },
+                { q: "Which is the best tip for a strong password?", a: "Use three random words", w: ["Use 123456", "Use your name and birthday", "Use your pet's name"], hint: "Random words are easy for you to remember and hard for others to guess." },
+                { q: "Your mate asks for your password to help you level up. What do you do?", a: "Say no. Passwords stay private", w: ["Write it on your hand", "Post it in the group chat", "Give it to them"], hint: "Even friends fall out. Keep it to yourself." },
+                { q: "What is two-step verification (2FA)?", a: "A second check, like a code sent to your phone", w: ["A game mode", "A type of virus", "A second password you tell friends"], hint: "It's an extra lock on top of your password.", spicy: true }
+              ]
+            }
+          ],
+          side: {
+            id: "side", type: "sort", title: "Private or OK to share?", e: ["Exchange", "Evaluate"],
+            prompt: "Keep it private, or OK to share?",
+            hint: "If a stranger could use it to find you or get into your accounts, keep it private.",
+            buckets: [
+              { id: "private", label: "Keep private", pic: "🔒", sub: "" },
+              { id: "share", label: "OK to share", pic: "👍", sub: "" }
+            ],
+            cards: [
+              { t: "Home address", pic: "🏠", b: "private" }, { t: "Favourite film", pic: "🎬", b: "share" },
+              { t: "Phone number", pic: "📞", b: "private" }, { t: "Favourite food", pic: "🍕", b: "share" },
+              { t: "Password", pic: "🔑", b: "private" }, { t: "A drawing you made", pic: "🎨", b: "share" },
+              { t: "School name", pic: "🏫", b: "private" }, { t: "A song you like", pic: "🎵", b: "share" },
+              { t: "Date of birth", pic: "🎂", b: "private" }, { t: "Holiday dates while you're away", pic: "✈️", b: "private" }
+            ],
+            counts: { chilled: 6, normal: 8, spicy: 10 }
+          }
+        },
+        {
+          id: "w2l2", title: "Social smarts", icon: "💬",
+          missions: [
+            {
+              id: "m1", type: "watch", title: "Social media and you", e: ["Exchange"],
+              video: null,
+              cards: [
+                { pic: "📱", text: "Social media means apps and sites where you share, post and chat with other people." },
+                { pic: "🔞", text: "Most social media apps say you must be at least 13 to have an account." },
+                { pic: "👣", text: "Your digital footprint is everything you leave online: posts, likes, comments and searches. It can stay there for years." },
+                { pic: "😠", text: "Cyberbullying is using phones or apps to upset, threaten or embarrass someone." },
+                { pic: "📸", text: "If it happens to you: don't reply, screenshot it, block, report, and tell an adult you trust." },
+                { pic: "🆘", text: "Worried about something online? You're never in trouble for asking for help. Childline is free on 0800 1111." }
+              ],
+              questions: [
+                { q: "What is a digital footprint?", a: "Everything you leave online", w: ["A type of shoe", "A step counter", "A footprint emoji"], hint: "Think about posts, likes and searches." },
+                { q: "Someone in a group chat keeps sending you nasty messages. What's the best first step?", a: "Don't reply, screenshot it and tell an adult", w: ["Delete your phone", "Keep it to yourself", "Send something nastier back"], hint: "Keep evidence and get help. Never bully back." },
+                { q: "Most social media apps say you need to be at least...", a: "13", w: ["5", "21", "8"], hint: "It's the age you become a teenager." }
+              ]
+            },
+            {
+              id: "m2", type: "sort", title: "Good move or bad move?", e: ["Exchange", "Evaluate"],
+              prompt: "Is it a good move or a bad move online?",
+              hint: "Good moves keep you and other people safe, and they're kind.",
+              buckets: [
+                { id: "good", label: "Good move", pic: "✅", sub: "" },
+                { id: "bad", label: "Bad move", pic: "❌", sub: "" }
+              ],
+              cards: [
+                { t: "Block and report a bully", pic: "💭", b: "good" }, { t: "Bully them back", pic: "💭", b: "bad" },
+                { t: "Set your account to private", pic: "💭", b: "good" }, { t: "Accept a request from a stranger", pic: "💭", b: "bad" },
+                { t: "Tell an adult when something worries you", pic: "💭", b: "good" }, { t: "Share your location in a post", pic: "💭", b: "bad" },
+                { t: "Ask before posting a photo of a friend", pic: "💭", b: "good" }, { t: "Meet someone you only know online", pic: "💭", b: "bad" },
+                { t: "Think before you post", pic: "💭", b: "good" }, { t: "Post a photo of a friend without asking", pic: "💭", b: "bad" }
+              ],
+              counts: { chilled: 4, normal: 6, spicy: 10 }
+            },
+            {
+              id: "m3", type: "quiz", title: "What would you do?", e: ["Exchange", "Evaluate"],
+              questions: [
+                { q: "Someone you only know online asks to meet up. What do you do?", a: "Say no and tell an adult you trust", w: ["Send them your address", "Go on your own", "Go, but take a friend"], hint: "People online aren't always who they say they are." },
+                { q: "A friend sends you an embarrassing photo of someone else. What should you do?", a: "Don't share it, and tell them it's not OK", w: ["Save it for later", "Post it on your story", "Share it in the group chat"], hint: "How would you feel if it was you?" },
+                { q: "What does oversharing mean?", a: "Posting too much personal information", w: ["Sharing a pizza", "Posting nothing at all", "Using lots of emojis"], hint: "It's about giving away too much about yourself." },
+                { q: "Which of the 5 P's means: only use your first name?", a: "Profile", w: ["Positive", "Permission", "Protect"], hint: "It's about what goes on your account page.", spicy: true },
+                { q: "What is catfishing?", a: "Pretending to be someone else online to trick people", w: ["Fishing with a cat", "Posting cat videos", "Blocking someone"], hint: "A fake profile is part of it.", spicy: true }
+              ]
+            }
+          ],
+          side: {
+            id: "side", type: "match", title: "Social media words", e: ["Explore"], ask: "What does {a} mean?",
+            prompt: "Match each word to what it means.",
+            hint: "Read each meaning out loud and think which word fits.",
+            pairs: [
+              { a: "Trolling", b: "💬 Posting to start arguments" },
+              { a: "Catfishing", b: "🎭 Pretending to be someone else" },
+              { a: "Oversharing", b: "📢 Posting too much about yourself" },
+              { a: "Hashtag", b: "#️⃣ A tag that links posts on a topic" },
+              { a: "Influencer", b: "⭐ Someone paid to promote things" },
+              { a: "Screen time", b: "⏱️ Time spent on devices" }
+            ],
+            counts: { chilled: 3, normal: 4, spicy: 6 }
+          }
+        },
+        {
+          id: "w2l3", title: "Cyber defender", icon: "🕵️",
+          missions: [
+            {
+              id: "m1", type: "watch", title: "Fakes, scams and malware", e: ["Explore", "Evaluate"],
+              video: null,
+              cards: [
+                { pic: "📰", text: "Fake news is a story that isn't true. It's made to trick you or to get clicks." },
+                { pic: "🎁", text: "Clickbait uses shocking headlines or free prizes. If it looks too good to be true, it probably is." },
+                { pic: "🎣", text: "Phishing is a fake email or website that tries to trick you into giving away passwords or details." },
+                { pic: "🦠", text: "Malware is software made to damage a device. Viruses, worms, trojans and spyware are all malware." },
+                { pic: "🤖", text: "AI can make fake photos and videos. Check where something came from before you share it." },
+                { pic: "🧱", text: "Protect yourself with strong passwords, anti-virus software, updates and a firewall." }
+              ],
+              questions: [
+                { q: "What is phishing?", a: "Fake messages that trick you into giving away details", w: ["Catching fish online", "A type of game", "A safe way to log in"], hint: "It's like fishing, but for passwords." },
+                { q: "A pop-up says you've won £500. What should you think?", a: "Too good to be true, so it's probably a scam", w: ["Share it with everyone", "Send them your bank details", "Brilliant, click it now"], hint: "Free prizes are a classic trick." },
+                { q: "What is malware?", a: "Software made to damage or control a device", w: ["A type of keyboard", "A healthy app", "A safe download"], hint: "Mal means bad." }
+              ]
+            },
+            {
+              id: "m2", type: "spot", title: "Spot the scam", e: ["Explore", "Evaluate"],
+              prompt: "This is a pretend web page. Find the red flags.",
+              flags: [
+                { id: "url", label: "Strange web address", why: "It ends in .shop and starts with http, not https. Real news sites don't look like this." },
+                { id: "headline", label: "Too good to be true", why: "A free console for one simple trick, with lots of !!! is classic clickbait." },
+                { id: "timer", label: "Rushing you", why: "Scammers add a countdown so you act before you think." },
+                { id: "form", label: "Asks for private details", why: "A real competition would never ask for your password." },
+                { id: "spelling", label: "Spelling mistake", why: "CLIK is spelt wrong. Mistakes are a big warning sign." }
+              ],
+              parts: [
+                { role: "url", text: "🔓 http://news24-uk.shop/win-prize/index.php?id=00133-487", flag: "url" },
+                { role: "nav", text: "N24 NEWS   Home · UK · Sport · Win" },
+                { role: "headline", text: "UK teens get a FREE games console using this ONE simple trick!!!", flag: "headline" },
+                { role: "timer", text: "⏰ Offer ends in 09:59!", flag: "timer" },
+                { role: "photo", text: "🎮📦" },
+                { role: "text", text: "Thousands of lucky winners have already claimed theirs this week." },
+                { role: "form", text: "To claim, type your name, home address and password: ▭▭▭▭▭▭", flag: "form" },
+                { role: "button", text: "CLIK HERE NOW", flag: "spelling" },
+                { role: "footer", text: "© N24 News · About · Contact" }
+              ],
+              counts: { chilled: 3, normal: 4, spicy: 5 }
+            },
+            {
+              id: "m3", type: "match", title: "Threat or defence?", e: ["Explore"], ask: "What does {a} mean?",
+              prompt: "Match each word to what it does.",
+              hint: "Look for a clue in the word itself.",
+              pairs: [
+                { a: "Virus", b: "🦠 Copies itself and damages files" },
+                { a: "Spyware", b: "👀 Secretly sends your info to someone" },
+                { a: "Phishing", b: "🎣 Fake messages that steal details" },
+                { a: "Spam", b: "📨 Junk messages sent in bulk" },
+                { a: "Hacking", b: "🔓 Getting into a system without permission" },
+                { a: "Trojan", b: "🐴 Hides inside something that looks safe" },
+                { a: "Firewall", b: "🧱 Controls what comes in and out of a network" },
+                { a: "Encryption", b: "🔐 Scrambles data so others can't read it" }
+              ],
+              counts: { chilled: 4, normal: 6, spicy: 8 }
+            }
+          ],
+          side: {
+            id: "side", type: "quiz", title: "Fill the gap", e: ["Explore"],
+            questions: [
+              { q: "_____ stops malware attacking your device.", a: "Anti-virus software", w: ["Spam", "A cookie", "A hacker"], hint: "It's a program you keep up to date." },
+              { q: "A _____ pretends to be a trusted file to get into your computer.", a: "Trojan", w: ["Firewall", "Password", "Filter"], hint: "It's named after a wooden horse from an old Greek story." },
+              { q: "_____ copy themselves and spread on their own.", a: "Worms", w: ["Cookies", "Passwords", "Firewalls"], hint: "They wriggle from device to device." },
+              { q: "_____ collects your information and sends it to someone else.", a: "Spyware", w: ["Encryption", "Filtering", "Anti-virus"], hint: "It spies on you." },
+              { q: "_____ means data is scrambled so it can't be read.", a: "Encryption", w: ["Spam", "Phishing", "Trolling"], hint: "Only someone with the key can unscramble it." },
+              { q: "_____ stops pupils getting onto some websites at school.", a: "Filtering", w: ["Hacking", "Malware", "Clickbait"], hint: "It filters out sites you shouldn't see." }
+            ]
+          }
+        },
+        {
+          id: "w2boss", title: "Scam Boss", icon: "🎣", boss: true,
+          bossName: "The Phisher",
+          missions: [
+            {
+              id: "m1", type: "boss", title: "Beat The Phisher", e: ["Exchange", "Evaluate"],
+              counts: { chilled: 6, normal: 9, spicy: 12 },
+              questions: [
+                { q: "Which is the strongest password?", a: "correct-pony-battery-staple", w: ["123456", "password1", "Emma2011"], hint: "Long and random wins." },
+                { q: "Which of these should you keep private?", a: "📞 Your phone number", w: ["🎵 A song you like", "🍕 Your favourite food", "🎬 Your favourite film"], hint: "Could a stranger use it to contact you?" },
+                { q: "Bullying that happens online is called...", a: "Cyberbullying", w: ["Gaming", "Blogging", "Streaming"], hint: "Cyber means online." },
+                { q: "Someone you only know online asks to meet. You...", a: "Say no and tell an adult you trust", w: ["Go on your own", "Send your address", "Go, but don't tell anyone"], hint: "People online aren't always who they say they are." },
+                { q: "Phishing is...", a: "Fake messages that trick you into giving away details", w: ["A safe login page", "A fishing game", "A type of firewall"], hint: "It's fishing for your passwords." },
+                { q: "If it looks too good to be true...", a: "It probably is", w: ["Click it fast", "Share it straight away", "It must be real"], hint: "Free prizes are a classic trick." },
+                { q: "What should you do with nasty messages?", a: "Screenshot, block, report and tell an adult", w: ["Reply with something nastier", "Delete them and say nothing", "Share them with everyone"], hint: "Keep evidence and get help." },
+                { q: "Your digital footprint is...", a: "Everything you leave online", w: ["Your shoe size", "Your step count", "Your phone's battery"], hint: "Posts, likes, comments and searches." },
+                { q: "Where can you get free, private help any time?", a: "Childline on 0800 1111", w: ["A stranger in a chat", "A pop-up advert", "A random website"], hint: "It's free, and it's for young people." },
+                { q: "Malware is...", a: "Software made to damage or control a device", w: ["A healthy app", "A new keyboard", "A type of password"], hint: "Mal means bad." },
+                { q: "A firewall...", a: "Controls what comes in and out of a network", w: ["Heats up the laptop", "Deletes your photos", "Sends spam"], hint: "It's like a guard on the door.", spicy: true },
+                { q: "Encryption...", a: "Scrambles data so only the right key can read it", w: ["Deletes all your files", "Makes the screen brighter", "Sends your data to everyone"], hint: "Think of a secret code.", spicy: true },
+                { q: "A trojan...", a: "Hides inside something that looks safe", w: ["Protects your passwords", "Speeds up your laptop", "Is a type of keyboard"], hint: "Remember the wooden horse.", spicy: true }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       id: "w3", num: 3, name: "Create", icon: "🎨", colour: "#FFD23F", status: "soon",

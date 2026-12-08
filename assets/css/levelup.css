@@ -415,6 +415,28 @@ h2{font-weight:900;line-height:1.2}
   @page{size:A4 landscape;margin:8mm}
 }
 
+
+/* Spot the red flags */
+.spot-count{font-weight:900;font-size:20px;color:var(--yellow);margin:0 0 10px}
+.mock{background:#fff;border-radius:16px;overflow:hidden;border:3px solid var(--edge);max-width:760px;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.mock-bar{display:flex;align-items:center;gap:10px;background:#e8e6f5;padding:8px 10px;border-bottom:2px solid #cfcbe8}
+.mock-dots{color:#a49ccf;font-size:12px;letter-spacing:2px;flex:none}
+.mock-body{display:flex;flex-direction:column;gap:6px;padding:12px}
+.mock-part{display:block;width:100%;text-align:left;border:3px solid transparent;border-radius:10px;background:transparent;color:#1d1a33;padding:8px 10px;font-size:17px;position:relative}
+.mock-part:hover{border-color:#cfcbe8}
+.mock-part.flagged{border-color:#e03131;background:#fff0f0;padding-right:38px}
+.mock-part.flagged::after{content:"🚩";position:absolute;right:8px;top:6px;font-family:var(--emoji)}
+.mock-url{flex:1;font-family:Consolas,"Courier New",monospace;font-size:14px;background:#fff;border:2px solid #cfcbe8;color:#444;word-break:break-all}
+.mock-nav{font-weight:900;color:#b00020;border-bottom:2px solid #eee;border-radius:0}
+.mock-headline{font-size:26px;font-weight:900;line-height:1.2}
+.mock-timer{display:inline-block;width:auto;align-self:flex-start;background:#ffe3e3;color:#c92a2a;font-weight:900;border-radius:999px}
+.mock-photo{font-size:64px;text-align:center;background:#f3f0ff;font-family:var(--emoji)}
+.mock-text{color:#555}
+.mock-form{background:#f7f7fb;border:2px dashed #c9c3e8}
+.mock-button{align-self:center;width:auto;background:#2fb344;color:#fff;font-weight:900;font-size:20px;padding:10px 24px;border-radius:12px;text-align:center}
+.mock-footer{font-size:13px;color:#888;text-align:center}
+.match-item.term{font-weight:900}
+
 /* Settings and codes */
 .set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:2px solid var(--edge);font-weight:700}
 .set-label{margin:14px 0 4px;font-weight:900;color:var(--yellow)}
@@ -487,6 +509,8 @@ h2{font-weight:900;line-height:1.2}
   .wu-board{gap:6px;margin:8px 0}
   .wu-lead{display:none}
   .wu-clue{font-size:19px}
+  .mock-headline{font-size:21px}
+  .mock-part{font-size:15px}
   .vk-wide{font-size:14px}
   .node{width:80px;height:80px;font-size:34px}
   .node.boss{width:92px;height:92px;font-size:44px}
