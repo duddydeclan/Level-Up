@@ -1035,9 +1035,11 @@
   function worldComplete(w, perfect) {
     var first = (S.unlockedWorld || 0) < w.num + 1;
     S.unlockedWorld = Math.max(S.unlockedWorld || 0, w.num + 1);
+    var nextW = C.worlds.filter(function (x) { return x.num === w.num + 1; })[0];
+    var ks4Now = !nextW && !S.ks4;
+    if (!nextW) S.ks4 = true;
     save();
     sfx("win");
-    var nextW = C.worlds.filter(function (x) { return x.num === w.num + 1; })[0];
     mount(el("main", { class: "celebrate" },
       el("div", { class: "big-emoji pop emoji" }, "🏆"),
       el("h1", null, "World " + w.num + " complete!"),
@@ -1046,7 +1048,8 @@
         el("p", { class: "kicker" }, first ? "New badge" : "Badge"),
         el("h2", null, "🏅 " + w.ocn),
         el("p", null, "This is the name of a real OCN unit you could study at KS4. You've already had a go at it.")),
-      nextW ? el("p", { class: "lead" }, nextW.levels.length ? "World " + nextW.num + ": " + nextW.name + " is now open!" : "World " + nextW.num + ": " + nextW.name + " opens soon. Your teacher will tell you when.") : null,
+      nextW ? el("p", { class: "lead" }, nextW.levels.length ? "World " + nextW.num + ": " + nextW.name + " is now open!" : "World " + nextW.num + ": " + nextW.name + " opens soon. Your teacher will tell you when.") :
+        el("div", { class: "banner good" }, "🎓 You've finished every world!" + (ks4Now ? " The KS4 secret world is now open on the map." : "")),
       el("div", { class: "row center" },
         el("button", { class: "btn big yellow", type: "button", onclick: function () { certificateScreen(w); } }, "📜 Get your certificate"),
         el("button", { class: "btn ghost", type: "button", onclick: goMap }, "Back to map 🗺️")),
@@ -1511,6 +1514,7 @@
     var counter = el("p", { class: "spot-count" });
     var finishRow = el("div", { class: "row center" });
     function setCount() { counter.textContent = "🚩 Red flags found: " + nFound + " of " + need; }
+    var poster = ms.frame === "poster";
     var bar = el("div", { class: "mock-bar" }, el("span", { class: "mock-dots", "aria-hidden": "true" }, "● ● ●"));
     var body = el("div", { class: "mock-body" });
     ms.parts.forEach(function (p) {
@@ -1525,7 +1529,7 @@
           sfx("good"); setFb(fb, "good", "🚩 " + f.label + ". " + f.why);
           setCount();
           if (nFound >= need) {
-            finishRow.appendChild(el("div", { class: "banner good" }, "Great detective work! You'd never fall for this one."));
+            finishRow.appendChild(el("div", { class: "banner good" }, ms.win || "Great detective work! You'd never fall for this one."));
             finishRow.appendChild(el("button", { class: "btn big lime", type: "button", onclick: done }, "Finish ✅"));
           }
         } else {
@@ -1534,12 +1538,12 @@
           setFb(fb, "hint", "That part looks normal. Keep looking.");
         }
       });
-      (p.role === "url" ? bar : body).appendChild(b);
+      (p.role === "url" && !poster ? bar : body).appendChild(b);
     });
     root.appendChild(el("div", { class: "task-head" }, el("h2", { class: "q-text" }, ms.prompt), sayBtn(ms.prompt)));
-    root.appendChild(el("p", { class: "tip" }, "It's pretend, so it's safe to " + tapWord(false) + " anything. " + tapWord(true) + " the parts that look wrong."));
+    root.appendChild(el("p", { class: "tip" }, poster ? "Look closely. " + tapWord(true) + " the parts that are wrong." : "It's pretend, so it's safe to " + tapWord(false) + " anything. " + tapWord(true) + " the parts that look wrong."));
     root.appendChild(counter);
-    root.appendChild(el("div", { class: "mock", role: "group", "aria-label": "Pretend web page" }, bar, body));
+    root.appendChild(el("div", { class: "mock" + (poster ? " poster" : ""), role: "group", "aria-label": poster ? "Pretend poster" : "Pretend web page" }, poster ? null : bar, body));
     root.appendChild(fb);
     root.appendChild(finishRow);
     setCount();
@@ -1570,6 +1574,702 @@
     root.appendChild(list);
     root.appendChild(el("div", { class: "row center" }, finishBtn));
     root.appendChild(el("p", { class: "tip" }, "Stuck? Put your hand up. Asking for help is a skill too."));
+  };
+
+  /* ---------- Photo editor: rotate, flip, brightness, crop and filters on a pretend photo ---------- */
+  var CROPS = { all: "0 0 400 300", dog: "226 167 160 120", sun: "270 15 120 90", sign: "15 82 160 120" };
+  var FILTERS = { none: "", bw: "grayscale(1)", old: "sepia(.85)", pop: "saturate(2.2)" };
+  function photoSvg() {
+    return '<svg class="photo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Photo of a dog by a sign on a sunny hill">' +
+      '<defs><linearGradient id="phsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6cc4ff"/><stop offset="1" stop-color="#dff3ff"/></linearGradient></defs>' +
+      '<rect width="400" height="300" fill="url(#phsky)"/>' +
+      '<circle cx="330" cy="60" r="32" fill="#FFD23F"/>' +
+      '<ellipse cx="120" cy="58" rx="46" ry="16" fill="#fff" opacity=".9"/><ellipse cx="150" cy="47" rx="30" ry="14" fill="#fff" opacity=".9"/>' +
+      '<path d="M0 220 Q110 160 220 205 T400 190 V300 H0 Z" fill="#5cc96b"/>' +
+      '<path d="M0 255 Q140 215 260 245 T400 240 V300 H0 Z" fill="#3fae55"/>' +
+      '<rect x="89" y="150" width="12" height="115" fill="#8a5a2b"/>' +
+      '<rect x="20" y="118" width="150" height="48" rx="8" fill="#fff" stroke="#8a5a2b" stroke-width="5"/>' +
+      '<text x="95" y="150" font-size="22" font-weight="900" fill="#1d1650" text-anchor="middle" font-family="Arial, sans-serif">LEVEL UP →</text>' +
+      '<text x="306" y="252" font-size="70" text-anchor="middle" font-family="Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji, sans-serif">🐕</text>' +
+      '</svg>';
+  }
+  function toolChips(label, items, key, onPick) {
+    var row = el("div", { class: "tool-group", role: "group", "aria-label": label }, el("span", { class: "tool-label" }, label));
+    items.forEach(function (it) {
+      var b = el("button", { class: "chip-toggle tool-chip", type: "button", "aria-pressed": "false" }, it[1]);
+      b.dataset[key] = it[0];
+      b.addEventListener("click", function () { onPick(it[0]); });
+      row.appendChild(b);
+    });
+    return row;
+  }
+  ENGINES.edit = function (root, ms, done) {
+    var tasks = ms.tasks.slice(0, countFor(ms.counts, ms.tasks.length));
+    var idx = 0, st, hist, moves, solved;
+    var fb = feedbackEl();
+    var askBox = el("div", { class: "task-head" });
+    var prog = el("p", { class: "spot-count" });
+    var frame = el("div", { class: "photo-frame" });
+    frame.innerHTML = photoSvg();
+    var svg = frame.firstChild;
+    var lightOut = el("span", { class: "tool-val", "aria-live": "polite" });
+    var nextRow = el("div", { class: "row center" });
+    function base() { return { rot: 0, spin: 0, flip: false, light: 100, filter: "none", crop: "all" }; }
+    function draw() {
+      svg.style.transform = "rotate(" + st.spin + "deg)" + (st.rot % 180 ? " scale(.75)" : "") + (st.flip ? " scaleX(-1)" : "");
+      svg.style.filter = "brightness(" + st.light + "%) " + (FILTERS[st.filter] || "");
+      svg.setAttribute("viewBox", CROPS[st.crop] || CROPS.all);
+      lightOut.textContent = st.light + "%";
+      Array.prototype.forEach.call(root.querySelectorAll("[data-crop]"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.crop === st.crop)); });
+      Array.prototype.forEach.call(root.querySelectorAll("[data-filter]"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.filter === st.filter)); });
+    }
+    function goalMet() {
+      var g = tasks[idx].goal;
+      return Object.keys(g).every(function (k) {
+        var v = g[k];
+        return Array.isArray(v) ? st[k] >= v[0] && st[k] <= v[1] : st[k] === v;
+      });
+    }
+    function check() {
+      var t = tasks[idx];
+      if (goalMet()) {
+        solved = true; sfx("good");
+        frame.classList.add("fixed");
+        setFb(fb, "good", ["Fixed! ✨", "Nice editing! ✨", "Looking good! ✨"][idx % 3]);
+        var last = idx >= tasks.length - 1;
+        nextRow.appendChild(el("button", { class: "btn big lime", type: "button", onclick: last ? done : function () { idx++; start(); } }, last ? "Finish ✅" : "Next photo ▶"));
+      } else if (t.goal.light && st.light > t.goal.light[1]) {
+        setFb(fb, "hint", "Too bright now! Turn it down a little.");
+      } else if (moves >= 3 && moves % 3 === 0) {
+        setFb(fb, "hint", t.hint);
+      } else {
+        setFb(fb, "", "");
+      }
+    }
+    function act(fn) {
+      return function () {
+        if (solved) return;
+        hist.push(JSON.stringify(st));
+        fn(); moves++; sfx("pop"); draw(); check();
+      };
+    }
+    function undo() {
+      if (solved || !hist.length) { if (!solved) setFb(fb, "neutral", "Nothing to undo yet."); return; }
+      st = JSON.parse(hist.pop()); sfx("soft"); draw(); setFb(fb, "neutral", "↩️ Undone. Ctrl + Z does this in real software.");
+    }
+    var tools = el("div", { class: "photo-tools" },
+      el("div", { class: "tool-group" }, el("span", { class: "tool-label" }, "🔄 Rotate"),
+        el("button", { class: "btn small", type: "button", "aria-label": "Rotate left", onclick: act(function () { st.rot = (st.rot + 270) % 360; st.spin -= 90; }) }, "↺"),
+        el("button", { class: "btn small", type: "button", "aria-label": "Rotate right", onclick: act(function () { st.rot = (st.rot + 90) % 360; st.spin += 90; }) }, "↻")),
+      el("div", { class: "tool-group" }, el("span", { class: "tool-label" }, "↔️"),
+        el("button", { class: "btn small", type: "button", onclick: act(function () { st.flip = !st.flip; }) }, "Flip")),
+      el("div", { class: "tool-group" }, el("span", { class: "tool-label" }, "☀️ Brightness"),
+        el("button", { class: "btn small", type: "button", "aria-label": "Darker", onclick: act(function () { st.light = Math.max(10, st.light - 15); }) }, "−"),
+        lightOut,
+        el("button", { class: "btn small", type: "button", "aria-label": "Brighter", onclick: act(function () { st.light = Math.min(190, st.light + 15); }) }, "+")),
+      toolChips("✂️ Crop to", [["all", "Whole photo"], ["dog", "🐕 Dog"], ["sun", "☀️ Sun"], ["sign", "Sign"]], "crop", function (v) { act(function () { st.crop = v; })(); }),
+      toolChips("🎨 Filter", [["none", "Normal"], ["bw", "Black and white"], ["old", "Old photo"], ["pop", "Bright colours"]], "filter", function (v) { act(function () { st.filter = v; })(); }),
+      el("button", { class: "btn small ghost", type: "button", onclick: undo }, "↩️ Undo"));
+    function start() {
+      var t = tasks[idx];
+      st = base();
+      Object.keys(t.start || {}).forEach(function (k) { st[k] = t.start[k]; });
+      st.spin = st.rot;
+      hist = []; moves = 0; solved = false;
+      frame.classList.remove("fixed");
+      askBox.innerHTML = "";
+      add(askBox, [el("h2", { class: "q-text" }, t.ask), sayBtn(t.ask)]);
+      prog.textContent = "📸 Photo " + (idx + 1) + " of " + tasks.length;
+      nextRow.innerHTML = "";
+      setFb(fb, "", "");
+      draw();
+    }
+    root.appendChild(el("p", { class: "tip" }, ms.prompt + " You can't break anything, and ↩️ Undo takes a step back."));
+    root.appendChild(prog);
+    root.appendChild(askBox);
+    root.appendChild(frame);
+    root.appendChild(tools);
+    root.appendChild(fb);
+    root.appendChild(nextRow);
+    start();
+  };
+
+  /* ---------- Put in order: tap the cards in the right order (storyboards, league tables) ---------- */
+  ENGINES.order = function (root, ms, done) {
+    var set = ms.sets ? ms.sets[Math.floor(Math.random() * ms.sets.length)] : { name: "", cards: ms.cards };
+    var all = set.cards;
+    var need = countFor(ms.counts, all.length);
+    var given = all.length - need;
+    var nextI = given, wrong = 0;
+    var fb = feedbackEl();
+    var finishRow = el("div", { class: "row center" });
+    function body(c) { return [el("span", { class: "emoji" }, c.pic), el("span", null, c.t)]; }
+    var slots = el("ol", { class: "order-slots", "aria-label": "Your order" });
+    var slotEls = all.map(function (c, i) {
+      var li = el("li", { class: "order-slot" + (i < given ? " filled given" : "") },
+        el("span", { class: "order-num" }, String(i + 1)),
+        el("span", { class: "order-body" }, i < given ? body(c) : "?"));
+      slots.appendChild(li);
+      return li;
+    });
+    var tray = el("div", { class: "order-tray", "aria-label": "Cards to put in order" });
+    shuffle(all.slice(given)).forEach(function (c) {
+      var b = el("button", { class: "order-card", type: "button" }, body(c));
+      b.addEventListener("click", function () {
+        if (all.indexOf(c) === nextI) {
+          var li = slotEls[nextI], bd = li.querySelector(".order-body");
+          bd.textContent = "";
+          add(bd, body(c));
+          li.classList.add("filled", "pop");
+          b.remove(); nextI++; sfx("good");
+          if (nextI >= all.length) {
+            setFb(fb, "good", "Perfect order! " + (ms.setIcon || "🎬"));
+            finishRow.appendChild(el("button", { class: "btn big lime", type: "button", onclick: done }, "Finish ✅"));
+          } else setFb(fb, "good", "Yes! What comes next?");
+        } else {
+          wrong++; sfx("soft");
+          b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+          setFb(fb, "hint", wrong % 2 ? "Not yet. " + (ms.hint || "What happens next?") :
+            nextI === 0 ? "Which one comes first?" : "Look at box " + nextI + ". What comes straight after it?");
+        }
+      });
+      tray.appendChild(b);
+    });
+    root.appendChild(el("div", { class: "task-head" }, el("h2", { class: "q-text" }, ms.prompt), sayBtn(ms.prompt)));
+    root.appendChild(el("p", { class: "tip" }, tapWord(true) + " the cards in the right order." + (given ? " The first " + (given === 1 ? "one is" : given + " are") + " done for you." : "")));
+    if (set.name) root.appendChild(el("p", { class: "order-title" }, (ms.setIcon || "🎬") + " " + set.name));
+    root.appendChild(slots);
+    root.appendChild(tray);
+    root.appendChild(fb);
+    root.appendChild(finishRow);
+  };
+
+  /* ---------- Poster maker: pick, type, check it, then save it ---------- */
+  var POSTER_FONTS = [
+    { name: "Bold", fam: "'Arial Black', 'Segoe UI', Arial, sans-serif", w: 900 },
+    { name: "Fun", fam: "'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', cursive", w: 700 },
+    { name: "Classic", fam: "Georgia, 'Times New Roman', serif", w: 700 }
+  ];
+  var EMOJI_FONT = '"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
+  function lum(hex) {
+    var n = parseInt(hex.slice(1), 16);
+    var c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function contrastRatio(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function wrapLines(ctx, text, maxW) {
+    var words = text.split(/\s+/).filter(Boolean), lines = [], line = "";
+    words.forEach(function (wd) {
+      var t = line ? line + " " + wd : wd;
+      if (!line || ctx.measureText(t).width <= maxW) line = t; else { lines.push(line); line = wd; }
+    });
+    if (line) lines.push(line);
+    return lines;
+  }
+  function fitText(ctx, text, maxW, size, min, weight, fam) {
+    do { ctx.font = weight + " " + size + "px " + fam; size -= 4; } while (ctx.measureText(text).width > maxW && size > min);
+  }
+  function drawPoster(canvas, p) {
+    var c = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
+    var f = POSTER_FONTS[p.font] || POSTER_FONTS[0];
+    c.fillStyle = p.theme.bg; c.fillRect(0, 0, W, H);
+    c.strokeStyle = p.theme.fg; c.lineWidth = 18; c.strokeRect(44, 44, W - 88, H - 88);
+    c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = p.theme.fg;
+    c.font = "330px " + EMOJI_FONT; c.fillText(p.pic, W / 2, 390);
+    var head = (p.head || "").trim() || "YOUR HEADLINE", size = 210, lines, widest;
+    for (;;) {
+      c.font = f.w + " " + size + "px " + f.fam;
+      lines = wrapLines(c, head, W - 220);
+      widest = Math.max.apply(null, lines.map(function (l) { return c.measureText(l).width; }));
+      if ((lines.length <= 3 && widest <= W - 220) || size <= 70) break;
+      size -= 10;
+    }
+    var y = 720 + size / 2;
+    lines.slice(0, 3).forEach(function (l, i) { c.fillText(l, W / 2, y + i * size * 1.08, W - 220); });
+    y += Math.min(lines.length, 3) * size * 1.08 + 70;
+    [["Where: ", p.where], ["When: ", p.when]].forEach(function (pair) {
+      var t = (pair[1] || "").trim();
+      if (!t) return;
+      fitText(c, pair[0] + t, W - 240, 78, 36, 700, f.fam);
+      c.fillText(pair[0] + t, W / 2, y);
+      y += 120;
+    });
+  }
+  ENGINES.poster = function (root, ms, done) {
+    var p = { ev: 0, head: ms.events[0].head, pic: ms.events[0].pics[0], theme: ms.themes[0], font: 0, where: "", when: "" };
+    var spelled = false;
+    var canvas = el("canvas", { class: "poster-canvas", width: "1240", height: "1754", role: "img", "aria-label": "Your poster" });
+    var fb = feedbackEl();
+    var checks = el("ul", { class: "poster-checks" });
+    var finishRow = el("div", { class: "row center" });
+    function redraw() { drawPoster(canvas, p); }
+    function input(label, value, ph, max, key) {
+      var i = el("input", { class: "poster-input", type: "text", maxlength: String(max), autocomplete: "off", "aria-label": label, placeholder: ph });
+      i.value = value;
+      i.addEventListener("input", function () { p[key] = i.value; redraw(); });
+      return i;
+    }
+    var headIn = input("Headline", p.head, "Type a headline", 28, "head");
+    var whereIn = input("Where", "", "Where? For example: Main hall", 30, "where");
+    var whenIn = input("When", "", "When? For example: Friday at 6pm", 30, "when");
+    function pressRow(row, test) {
+      Array.prototype.forEach.call(row.children, function (b, k) { b.setAttribute("aria-pressed", String(test(k))); });
+    }
+    var evRow = el("div", { class: "chips" }), picRow = el("div", { class: "chips" }), themeRow = el("div", { class: "chips" }), fontRow = el("div", { class: "chips" });
+    function buildPics() {
+      picRow.innerHTML = "";
+      ms.events[p.ev].pics.forEach(function (pc) {
+        picRow.appendChild(el("button", { class: "chip-toggle", type: "button", "aria-label": "Picture " + pc, onclick: function () {
+          p.pic = pc; sfx("pop"); pressRow(picRow, function (k) { return ms.events[p.ev].pics[k] === p.pic; }); redraw();
+        } }, el("span", { class: "emoji" }, pc)));
+      });
+      pressRow(picRow, function (k) { return ms.events[p.ev].pics[k] === p.pic; });
+    }
+    ms.events.forEach(function (ev, k) {
+      evRow.appendChild(el("button", { class: "chip-toggle", type: "button", onclick: function () {
+        var wasDefault = !p.head.trim() || ms.events.some(function (e) { return e.head === p.head; });
+        p.ev = k; p.pic = ev.pics[0];
+        if (wasDefault) { p.head = ev.head; headIn.value = ev.head; }
+        sfx("pop"); pressRow(evRow, function (j) { return j === p.ev; }); buildPics(); redraw();
+      } }, el("span", { class: "emoji" }, ev.pics[0]), ev.name));
+    });
+    ms.themes.forEach(function (th) {
+      themeRow.appendChild(el("button", { class: "chip-toggle swatch", type: "button", "aria-label": th.name + " colours", style: "background:" + th.bg + ";color:" + th.fg, onclick: function () {
+        p.theme = th; sfx("pop"); pressRow(themeRow, function (j) { return ms.themes[j] === p.theme; }); redraw();
+      } }, "Aa " + th.name));
+    });
+    POSTER_FONTS.forEach(function (f, k) {
+      fontRow.appendChild(el("button", { class: "chip-toggle", type: "button", style: "font-family:" + f.fam + ";font-weight:" + f.w, onclick: function () {
+        p.font = k; sfx("pop"); pressRow(fontRow, function (j) { return j === p.font; }); redraw();
+      } }, f.name));
+    });
+    pressRow(evRow, function (j) { return j === 0; });
+    pressRow(themeRow, function (j) { return j === 0; });
+    pressRow(fontRow, function (j) { return j === 0; });
+    buildPics();
+    var spellBtn = el("button", { class: "tick", type: "button", "aria-pressed": "false", "aria-label": "I've checked my spelling" });
+    spellBtn.addEventListener("click", function () {
+      spelled = !spelled; spellBtn.setAttribute("aria-pressed", String(spelled)); spellBtn.textContent = spelled ? "✓" : ""; sfx("pop");
+    });
+    var dl = el("button", { class: "btn yellow", type: "button" }, "⬇️ Save my poster");
+    dl.addEventListener("click", function () {
+      canvas.toBlob(function (blob) {
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = "My Level Up poster.png";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+        sfx("good"); setFb(fb, "good", "Saved! Look for “My Level Up poster.png” in your Downloads.");
+      }, "image/png");
+    });
+    var checkBtn = el("button", { class: "btn big lime", type: "button" }, "Check my poster ✅");
+    checkBtn.addEventListener("click", function () {
+      var list = [
+        { ok: p.head.trim().length >= 3, good: "Big headline", fix: "Type a headline." },
+        { ok: p.where.trim().length >= 2, good: "Says where", fix: "Say where it is." },
+        { ok: p.when.trim().length >= 2, good: "Says when", fix: "Say when it is." },
+        { ok: contrastRatio(p.theme.bg, p.theme.fg) >= 4.5, good: "Easy to read colours", fix: "Those colours are hard to read. Pick another colour set." },
+        { ok: spelled, good: "Spelling checked", fix: "Check your spelling, then tick the box." }
+      ];
+      checks.innerHTML = "";
+      list.forEach(function (c) { checks.appendChild(el("li", { class: c.ok ? "ok" : "fix" }, c.ok ? "✅ " + c.good : "⚠️ " + c.fix)); });
+      finishRow.innerHTML = "";
+      if (list.every(function (c) { return c.ok; })) {
+        sfx("win"); confetti(30);
+        setFb(fb, "good", "Brilliant poster! It's clear, easy to read and has all the facts.");
+        finishRow.appendChild(dl);
+        finishRow.appendChild(el("button", { class: "btn big lime", type: "button", onclick: done }, "Finish ✅"));
+      } else {
+        sfx("soft"); setFb(fb, "hint", "Nearly! Fix the ⚠️ parts, then check it again.");
+      }
+    });
+    function step(n, label, kids) { return el("div", { class: "poster-step" }, el("p", { class: "poster-label" }, n + ". " + label), kids); }
+    root.appendChild(el("div", { class: "task-head" }, el("h2", { class: "q-text" }, ms.prompt), sayBtn(ms.prompt)));
+    root.appendChild(el("div", { class: "poster-wrap" },
+      el("div", { class: "poster-preview" }, canvas),
+      el("div", { class: "poster-controls" },
+        step(1, "What's it for?", evRow),
+        step(2, "Headline", headIn),
+        step(3, "Picture", picRow),
+        step(4, "Colours", themeRow),
+        step(5, "Where and when", [whereIn, whenIn]),
+        step(6, "Font", fontRow),
+        step(7, "Check it", el("div", { class: "spell-row" }, spellBtn, el("span", null, "I've checked my spelling"))),
+        el("div", { class: "row center" }, checkBtn),
+        checks, fb, finishRow)));
+    redraw();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
+  };
+
+  /* ---------- Mini spreadsheet: cells, formulas, sorting, charts and fill down ---------- */
+  function colName(i) { return String.fromCharCode(65 + i); }
+  function parseRef(ref) { var m = /^([A-Z])(\d+)$/.exec(ref); return m ? { c: m[1].charCodeAt(0) - 65, r: parseInt(m[2], 10) - 1 } : null; }
+  function refName(c, r) { return colName(c) + (r + 1); }
+  function evalFormula(src, get) {
+    var s = src.replace(/\s+/g, "").toUpperCase(), i = 0;
+    function fail(msg) { throw new Error(msg || "bad"); }
+    function num(v) { if (typeof v === "number") return v; if (v === null || v === undefined || v === "") return 0; return fail("text"); }
+    function rangeVals(a, b) {
+      var p = parseRef(a), q = parseRef(b), out = [];
+      if (!p || !q) fail();
+      for (var r = Math.min(p.r, q.r); r <= Math.max(p.r, q.r); r++)
+        for (var c = Math.min(p.c, q.c); c <= Math.max(p.c, q.c); c++) out.push(get(c, r));
+      return out;
+    }
+    function expr() {
+      var v = term();
+      while (s[i] === "+" || s[i] === "-") { var op = s[i++], w = term(); v = op === "+" ? v + w : v - w; }
+      return v;
+    }
+    function term() {
+      var v = factor();
+      while (s[i] === "*" || s[i] === "/") {
+        var op = s[i++], w = factor();
+        if (op === "/" && w === 0) fail("div0");
+        v = op === "*" ? v * w : v / w;
+      }
+      return v;
+    }
+    function factor() {
+      var ch = s[i], m;
+      if (ch === "-") { i++; return -factor(); }
+      if (ch === "+") { i++; return factor(); }
+      if (ch === "(") { i++; var v = expr(); if (s[i++] !== ")") fail(); return v; }
+      m = /^(\d+(\.\d+)?|\.\d+)/.exec(s.slice(i));
+      if (m) { i += m[0].length; return parseFloat(m[0]); }
+      m = /^([A-Z]+)(\d+)?/.exec(s.slice(i));
+      if (!m) fail();
+      if (m[2] !== undefined && m[1].length === 1) { i += m[0].length; var p = parseRef(m[0]); return num(get(p.c, p.r)); }
+      var name = m[1];
+      i += name.length;
+      if (s[i++] !== "(") fail("name");
+      var vals = [];
+      if (s[i] !== ")") {
+        for (;;) {
+          var rm = /^([A-Z]\d+):([A-Z]\d+)/.exec(s.slice(i));
+          if (rm) { i += rm[0].length; vals = vals.concat(rangeVals(rm[1], rm[2]).filter(function (x) { return typeof x === "number"; })); }
+          else vals.push(expr());
+          if (s[i] === ",") { i++; continue; }
+          break;
+        }
+      }
+      if (s[i++] !== ")") fail();
+      var tot = vals.reduce(function (a, b) { return a + b; }, 0);
+      if (name === "SUM") return tot;
+      if (name === "AVERAGE") { if (!vals.length) fail("div0"); return tot / vals.length; }
+      if (name === "MAX") return vals.length ? Math.max.apply(null, vals) : 0;
+      if (name === "MIN") return vals.length ? Math.min.apply(null, vals) : 0;
+      if (name === "COUNT") return vals.length;
+      return fail("name");
+    }
+    var out = expr();
+    if (i < s.length) fail();
+    return out;
+  }
+  function isFormula(raw) { return typeof raw === "string" && raw.charAt(0) === "="; }
+  function shiftRows(f, fn) { return f.replace(/([A-Z])(\d+)/g, function (m, L, n) { return L + fn(parseInt(n, 10)); }); }
+
+  ENGINES.sheet = function (root, ms, done) {
+    var cells = ms.grid.map(function (row) { return row.slice(); });
+    var nRows = cells.length, nCols = cells[0].length;
+    var money = ms.money || [], toolsWanted = ms.tools || [];
+    var hard = S.difficulty === "spicy";
+    var ti = 0, active = null, solved = false, chartCol = null, lastShown = {};
+    var used = {};
+    function header(c) { return String(cells[0][c]); }
+    function rand(list) { return list[Math.floor(Math.random() * list.length)]; }
+    function prep(t) {
+      var o = {}; Object.keys(t).forEach(function (k) { o[k] = t[k]; });
+      var spots = [];
+      if (o.k === "tap" && !o.ref) {
+        for (var r = 0; r < nRows; r++) for (var c = 0; c < nCols; c++) if (!used[refName(c, r)]) spots.push(refName(c, r));
+        o.ref = rand(spots);
+      } else if (o.k === "find" && !o.text) {
+        for (var r2 = 1; r2 < nRows; r2++) if (typeof cells[r2][0] === "string") spots.push(r2);
+        o.text = cells[rand(spots)][0];
+      } else if (o.k === "read" && !o.ref) {
+        for (var r3 = 1; r3 < nRows; r3++) for (var c3 = 1; c3 < nCols; c3++) if (typeof cells[r3][c3] === "number" && !used[refName(c3, r3)]) spots.push(refName(c3, r3));
+        o.ref = rand(spots);
+      }
+      if (o.ref) used[o.ref] = true;
+      return o;
+    }
+    var tasks = ms.tasks.slice(0, countFor(ms.counts, ms.tasks.length)).map(prep);
+    function value(c, r, seen) {
+      var raw = cells[r] ? cells[r][c] : null;
+      if (isFormula(raw)) {
+        var key = c + "," + r;
+        if (seen[key]) throw new Error("cycle");
+        seen[key] = true;
+        var v = evalFormula(raw.slice(1), function (cc, rr) { return value(cc, rr, seen); });
+        delete seen[key];
+        return v;
+      }
+      return raw === undefined ? null : raw;
+    }
+    function safe(c, r) { try { return value(c, r, {}); } catch (e) { return null; } }
+    function fmt(v, c) {
+      if (money.indexOf(colName(c)) >= 0) return "£" + v.toFixed(2);
+      return String(Math.round(v * 100) / 100);
+    }
+    function display(c, r) {
+      try {
+        var v = value(c, r, {});
+        if (v === null || v === "") return "";
+        return typeof v === "number" ? fmt(v, c) : String(v);
+      } catch (e) {
+        return e.message === "div0" ? "#DIV/0!" : e.message === "text" ? "#VALUE!" : e.message === "name" ? "#NAME?" : "#ERROR!";
+      }
+    }
+    var fb = feedbackEl();
+    var askBox = el("div", { class: "task-head" });
+    var prog = el("p", { class: "spot-count" });
+    var nameBox = el("span", { class: "sh-name", "aria-label": "Cell name" });
+    var input = el("input", { class: "sh-input", type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": "Formula bar", readonly: true, placeholder: tapWord(true) + " a cell" });
+    var okBtn = el("button", { class: "btn small lime sh-ok", type: "button", "aria-label": "Enter" }, "✔");
+    var table = el("table", { class: "sh-grid" });
+    var opts = el("div", { class: "options sh-opts" });
+    var chartBox = el("div", { class: "sh-chart" });
+    var nextRow = el("div", { class: "row center" });
+    var sortUp = el("button", { class: "btn small", type: "button", onclick: function () { doSort(false); } });
+    var sortDown = el("button", { class: "btn small", type: "button", onclick: function () { doSort(true); } });
+    var chartBtn = el("button", { class: "btn small yellow", type: "button", onclick: doChart }, "📊 Chart");
+    var fillBtn = el("button", { class: "btn small", type: "button", onclick: doFill }, "⬇️ Fill down");
+    var toolbar = el("div", { class: "sh-tools" },
+      toolsWanted.indexOf("sort") >= 0 ? [sortUp, sortDown] : null,
+      toolsWanted.indexOf("chart") >= 0 ? chartBtn : null,
+      toolsWanted.indexOf("fill") >= 0 ? fillBtn : null);
+    function sortLabels() {
+      var numeric = active && typeof safe(active.c, 1) === "number";
+      sortUp.textContent = numeric ? "⬆️ Sort smallest first" : "⬆️ Sort A to Z";
+      sortDown.textContent = numeric ? "⬇️ Sort largest first" : "⬇️ Sort Z to A";
+    }
+    function render() {
+      table.innerHTML = "";
+      var head = el("tr", null, el("th", { class: "sh-corner" }));
+      for (var c = 0; c < nCols; c++) head.appendChild(el("th", { class: "sh-col" + (active && active.c === c ? " on" : ""), scope: "col" }, colName(c)));
+      table.appendChild(head);
+      for (var r = 0; r < nRows; r++) {
+        var tr = el("tr", null, el("th", { class: "sh-row" + (active && active.r === r ? " on" : ""), scope: "row" }, String(r + 1)));
+        for (c = 0; c < nCols; c++) tr.appendChild(cellEl(c, r));
+        table.appendChild(tr);
+      }
+      sortLabels();
+    }
+    function cellEl(c, r) {
+      var ref = refName(c, r), v = display(c, r);
+      var cls = "sh-cell" + (r === 0 ? " head" : "") + (typeof safe(c, r) === "number" ? " num" : "") +
+        (active && active.c === c && active.r === r ? " active" : "") +
+        (lastShown[ref] !== undefined && lastShown[ref] !== v ? " changed" : "");
+      lastShown[ref] = v;
+      var td = el("td", { class: cls, role: "button", tabindex: "0", "aria-label": ref + (v ? ": " + v : ", empty") }, v);
+      td.addEventListener("click", function () { pick(c, r); });
+      td.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(c, r); } });
+      return td;
+    }
+    function success(msg) {
+      solved = true; sfx("good"); setFb(fb, "good", msg);
+      input.readOnly = true;
+      var last = ti >= tasks.length - 1;
+      nextRow.innerHTML = "";
+      nextRow.appendChild(el("button", { class: "btn big lime", type: "button", onclick: function () { if (last) done(); else { ti++; startTask(); } } }, last ? "Finish ✅" : "Next job ▶"));
+    }
+    function hint(msg) { sfx("soft"); setFb(fb, "hint", msg); }
+    function askText(t) {
+      if (hard && t.askHard) return t.askHard;
+      if (t.ask) return t.ask;
+      if (t.k === "tap") return tapWord(true) + " cell " + t.ref + ".";
+      if (t.k === "find") return tapWord(true) + " the cell that says " + t.text + ".";
+      if (t.k === "read") return "What is in cell " + t.ref + "?";
+      return "";
+    }
+    function pick(c, r) {
+      active = { c: c, r: r };
+      var raw = cells[r][c], ref = refName(c, r);
+      nameBox.textContent = ref;
+      input.value = raw === null || raw === undefined ? "" : String(raw);
+      render(); sfx("pop");
+      var t = tasks[ti];
+      if (!t || solved) { input.readOnly = true; return; }
+      if (t.k === "tap") {
+        if (ref === t.ref) success("Yes! That's cell " + ref + ".");
+        else hint("That's " + ref + ". Find column " + t.ref.charAt(0) + " first, then go down to row " + t.ref.slice(1) + ".");
+      } else if (t.k === "find") {
+        if (display(c, r) === t.text) success("Yes! " + t.text + " is in cell " + ref + ".");
+        else hint("That's " + ref + ". Look for the word " + t.text + ".");
+      } else if (t.k === "type" || t.k === "formula" || t.k === "change") {
+        if (ref === t.ref) {
+          input.readOnly = false; input.focus(); input.select();
+          setFb(fb, "neutral", "Now type in the box at the top, then press Enter.");
+        } else {
+          input.readOnly = true;
+          hint("That's " + ref + ". You need cell " + t.ref + ".");
+        }
+      } else if (t.k === "fill") {
+        if (ref === t.ref) setFb(fb, "neutral", "Good. Now press ⬇️ Fill down.");
+        else setFb(fb, "", "");
+      } else if (t.k === "sort" || t.k === "chart") {
+        if (colName(c) === t.col) setFb(fb, "neutral", "Good, that's the " + header(c) + " column. Now press " + (t.k === "chart" ? "📊 Chart." : "the right Sort button."));
+        else setFb(fb, "", "");
+      }
+    }
+    function parseInput(txt) {
+      if (!txt) return null;
+      if (txt.charAt(0) === "=") return "=" + txt.slice(1).replace(/\s+/g, "").toUpperCase();
+      var n = txt.replace(/^£/, "").replace(/,/g, "");
+      if (/^-?(\d+(\.\d+)?|\.\d+)$/.test(n)) return parseFloat(n);
+      return txt;
+    }
+    function commit() {
+      var t = tasks[ti];
+      if (!active || input.readOnly || !t || solved) return;
+      var txt = input.value.trim();
+      var w = t.watch ? parseRef(t.watch) : null;
+      var before = w ? display(w.c, w.r) : "";
+      var val = parseInput(txt);
+      cells[active.r][active.c] = val;
+      input.value = val === null ? "" : String(val);
+      render();
+      if (chartCol !== null) drawChart(chartCol);
+      if (t.k === "type") {
+        if (val === t.value) success("Yes! " + t.ref + " now says " + display(active.c, active.r) + ".");
+        else hint("Type " + t.value + " into " + t.ref + ", then press Enter.");
+      } else if (t.k === "change") {
+        if (val === t.value) {
+          var after = w ? display(w.c, w.r) : "";
+          success(w && before !== after ? "Look! " + t.watch + " changed from " + before + " to " + after + " by itself. That's a formula at work." : "Changed!");
+        } else hint("Type " + t.value + " into " + t.ref + ", then press Enter.");
+      } else if (t.k === "formula") checkFormula(t, txt);
+    }
+    function checkFormula(t, txt) {
+      if (txt.charAt(0) !== "=") { hint("Formulas start with =. Try again."); return; }
+      var body = txt.slice(1).replace(/\s+/g, "").toUpperCase();
+      if (/[X×÷]/.test(body.replace(/MAX/g, ""))) { hint("Use * to times and / to divide."); return; }
+      var got;
+      try { got = value(active.c, active.r, {}); } catch (e) { hint("That formula has a mistake. Check the brackets, the colon and the cell names."); return; }
+      if (!/[A-Z]\d/.test(body)) { hint("Use cell names like B2, not numbers, so the answer updates by itself."); return; }
+      if (t.needs && body.indexOf(t.needs + "(") < 0) { hint("This time, use " + t.needs + "."); return; }
+      var want = evalFormula(t.want.slice(1), function (c, r) { return value(c, r, {}); });
+      if (typeof got !== "number" || Math.abs(got - want) > 1e-9) { hint("That gives " + display(active.c, active.r) + ". Check your cell names and try again."); return; }
+      success("It works! " + t.ref + " = " + display(active.c, active.r) + ". " + tapWord(true) + " it any time to see the formula in the box at the top.");
+    }
+    function doSort(desc) {
+      var t = tasks[ti];
+      if (!active) { hint(tapWord(true) + " a cell in the column you want to sort by first."); return; }
+      var c = active.c;
+      var rows = [];
+      for (var r = 1; r < nRows; r++) rows.push({ r: r, k: safe(c, r) });
+      rows.sort(function (a, b) {
+        var x = a.k, y = b.k, cmp;
+        if (typeof x === "number" && typeof y === "number") cmp = x - y;
+        else cmp = String(x === null ? "" : x).localeCompare(String(y === null ? "" : y));
+        return desc ? -cmp : cmp;
+      });
+      var next = [cells[0]];
+      rows.forEach(function (o, i) {
+        next.push(cells[o.r].map(function (raw) {
+          return isFormula(raw) ? shiftRows(raw, function (n) { return n === o.r + 1 ? i + 2 : n; }) : raw;
+        }));
+      });
+      cells = next;
+      active = { c: c, r: 1 };
+      nameBox.textContent = refName(c, 1);
+      input.value = cells[1][c] === null ? "" : String(cells[1][c]);
+      render(); sfx("pop");
+      if (chartCol !== null) drawChart(chartCol);
+      if (!t || solved || t.k !== "sort") return;
+      if (colName(c) === t.col && !!desc === (t.dir === "desc")) success("Sorted! Every row moved together, so the facts stay with the right " + header(0).toLowerCase() + ".");
+      else if (colName(c) !== t.col) hint("That sorted by " + header(c) + ". " + tapWord(true) + " a cell in the " + header(parseRef(t.col + "1").c) + " column first.");
+      else hint(desc ? "That put the largest first. Try the other Sort button." : "That put the smallest first. Try the other Sort button.");
+    }
+    function drawChart(c) {
+      chartBox.innerHTML = "";
+      var vals = [];
+      for (var r = 1; r < nRows; r++) { var v = safe(c, r); vals.push(typeof v === "number" ? v : 0); }
+      var max = Math.max.apply(null, vals.concat([1]));
+      chartBox.appendChild(el("p", { class: "sh-chart-title" }, "📊 " + header(c) + " for each " + header(0).toLowerCase()));
+      vals.forEach(function (v, k) {
+        chartBox.appendChild(el("div", { class: "sh-bar-row" },
+          el("span", { class: "sh-bar-label" }, display(0, k + 1)),
+          el("span", { class: "sh-bar-track" }, el("span", { class: "sh-bar-fill", style: "width:" + Math.max(2, Math.round(v / max * 100)) + "%" })),
+          el("span", { class: "sh-bar-val" }, display(c, k + 1))));
+      });
+    }
+    function doChart() {
+      var t = tasks[ti];
+      if (!active) { hint(tapWord(true) + " a cell in the column you want to chart first."); return; }
+      var c = active.c;
+      if (typeof safe(c, 1) !== "number") { hint("Charts need numbers. " + tapWord(true) + " a cell in a column with numbers in it."); return; }
+      chartCol = c; drawChart(c); sfx("good");
+      if (!t || solved || t.k !== "chart") return;
+      if (colName(c) === t.col) success("Chart made! The longest bar shows the biggest number.");
+      else hint("That's a chart of " + header(c) + ". Try the " + header(parseRef(t.col + "1").c) + " column.");
+    }
+    function doFill() {
+      var t = tasks[ti];
+      if (!active) { hint(tapWord(true) + " the cell with the formula first."); return; }
+      var raw = cells[active.r][active.c];
+      if (!isFormula(raw)) { hint("Fill down copies a formula. " + tapWord(true) + " a cell with a formula in it first."); return; }
+      var to = t && t.k === "fill" ? parseInt(t.to, 10) - 1 : nRows - 1;
+      var from = active.r;
+      for (var r = from + 1; r <= Math.min(to, nRows - 1); r++) {
+        var d = r - from;
+        cells[r][active.c] = shiftRows(raw, function (n) { return n + d; });
+      }
+      render(); sfx("good");
+      if (!t || solved || t.k !== "fill") return;
+      if (refName(active.c, from) === t.ref) success("Copied! " + refName(active.c, from + 1) + " now says " + cells[from + 1][active.c] + ". The cell names changed to match each row.");
+      else hint("Fill down from " + t.ref + ".");
+    }
+    function startTask() {
+      var t = tasks[ti];
+      solved = false;
+      askBox.innerHTML = "";
+      var a = askText(t);
+      add(askBox, [el("h2", { class: "q-text" }, a), sayBtn(a)]);
+      prog.textContent = "📋 Job " + (ti + 1) + " of " + tasks.length;
+      opts.innerHTML = ""; nextRow.innerHTML = ""; setFb(fb, "", "");
+      input.readOnly = true;
+      if (t.k === "read") showRead(t);
+    }
+    function showRead(t) {
+      var p = parseRef(t.ref), right = display(p.c, p.r), pool = [];
+      var isNum = typeof safe(p.c, p.r) === "number";
+      function maybe(c, r) {
+        var d = display(c, r);
+        if (d && d !== right && pool.indexOf(d) < 0 && (typeof safe(c, r) === "number") === isNum) pool.push(d);
+      }
+      for (var r = 1; r < nRows; r++) maybe(p.c, r);
+      for (var c = 0; c < nCols; c++) maybe(c, p.r);
+      for (var k = 1; isNum && pool.length < 3; k++) {
+        var v = safe(p.c, p.r) + k * (k % 2 ? 1 : -1);
+        var dv = fmt(v, p.c);
+        if (dv !== right && pool.indexOf(dv) < 0) pool.push(dv);
+      }
+      shuffle([right].concat(shuffle(pool).slice(0, optionCount() - 1))).forEach(function (ch) {
+        var b = el("button", { class: "opt", type: "button" }, ch);
+        b.addEventListener("click", function () {
+          if (solved) return;
+          if (ch === right) { b.classList.add("right"); success(t.ask ? "Yes! " + right + "." : "Yes! " + t.ref + " says " + right + "."); }
+          else { b.classList.add("wrong"); b.disabled = true; hint(t.hint || "Find column " + t.ref.charAt(0) + ", then go down to row " + t.ref.slice(1) + "."); }
+        });
+        opts.appendChild(b);
+      });
+    }
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); commit(); } });
+    okBtn.addEventListener("click", commit);
+    root.appendChild(el("p", { class: "tip" }, ms.prompt + " It's pretend, so you can't break anything."));
+    root.appendChild(prog);
+    root.appendChild(askBox);
+    root.appendChild(el("div", { class: "sheet" },
+      toolsWanted.length ? toolbar : null,
+      el("div", { class: "sh-bar" }, nameBox, el("span", { class: "sh-fx", "aria-hidden": "true" }, "fx"), input, okBtn),
+      el("div", { class: "sh-wrap" }, table)));
+    root.appendChild(opts);
+    root.appendChild(chartBox);
+    root.appendChild(fb);
+    root.appendChild(nextRow);
+    render();
+    startTask();
   };
 
   /* On-screen keyboard for phones and tablets. Ctrl is sticky: tap Ctrl, then the letter.

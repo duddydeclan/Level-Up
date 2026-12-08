@@ -594,14 +594,545 @@ window.LU_CONTENT = {
       ]
     },
     {
-      id: "w3", num: 3, name: "Create", icon: "🎨", colour: "#FFD23F", status: "soon",
+      id: "w3", num: 3, name: "Create", icon: "🎨", colour: "#FFD23F", status: "open",
       ocn: "Imaging Software Tools", code: ["🎮", "🚀", "🎧"],
-      intro: "Edit photos, make a poster and a 15 second video.", levels: []
+      intro: "Edit photos, make a poster and a 15 second video.",
+      levels: [
+        {
+          id: "w3l1", title: "Photo fixer", icon: "📸",
+          missions: [
+            {
+              id: "m1", type: "watch", title: "What is a digital image?", e: ["Explore"],
+              video: null,
+              cards: [
+                { pic: "📷🖼️", text: "A digital image is a picture stored on a computer. Photos, drawings and screenshots are all digital images." },
+                { pic: "🟥🟩🟦", text: "Every digital image is made of tiny squares of colour called PIXELS." },
+                { pic: "🔍", text: "Zoom right in and you can see the pixels. More pixels means a sharper picture and a bigger file." },
+                { pic: "✂️🔄☀️", text: "Imaging software lets you edit pictures. You can crop, rotate, flip, resize and change the colours." },
+                { pic: "💾", text: "Photos are usually saved as JPG files. Logos and screenshots are often PNG files." },
+                { pic: "©️", text: "Photos belong to the person who took them. Check you're allowed before you use one from the internet." }
+              ],
+              questions: [
+                { q: "What are the tiny squares in a digital image called?", a: "Pixels", w: ["Bricks", "Folders", "Windows"], hint: "Pic is short for picture. El is short for element." },
+                { q: "Which one is a picture file?", a: "photo.jpg", w: ["song.mp3", "essay.docx", "scores.xlsx"], hint: "JPG is the one for photos." },
+                { q: "You find a great photo online. Before you use it, you should...", a: "Check you're allowed to use it", w: ["Change the colours so nobody knows", "Crop out the name", "Just use it, everything online is free"], hint: "Photos belong to the person who took them." }
+              ]
+            },
+            {
+              id: "m2", type: "edit", title: "Fix the photos", e: ["Express"],
+              prompt: "Use the tools to fix each photo.",
+              tasks: [
+                { ask: "This photo is upside down. Turn it the right way up.", start: { rot: 180 }, goal: { rot: 0 }, hint: "Use the Rotate buttons. Each tap turns it a quarter of the way round." },
+                { ask: "This photo is too dark. Make it brighter.", start: { light: 40 }, goal: { light: [85, 130] }, hint: "Tap the + next to Brightness a few times." },
+                { ask: "Crop the photo so you only see the dog.", start: {}, goal: { crop: "dog" }, hint: "Look at Crop to, then pick the dog." },
+                { ask: "The sign is back to front. Flip the photo so you can read it.", start: { flip: true }, goal: { flip: false }, hint: "Use Flip. It mirrors the photo." },
+                { ask: "Give the photo a black and white filter.", start: {}, goal: { filter: "bw" }, hint: "Look at Filter, then pick Black and white." }
+              ],
+              counts: { chilled: 3, normal: 4, spicy: 5 }
+            },
+            {
+              id: "m3", type: "quiz", title: "Which tool?", e: ["Explore", "Evaluate"],
+              questions: [
+                { q: "There's a messy bin at the edge of your photo. Which tool cuts it out?", a: "✂️ Crop", w: ["🔄 Rotate", "☀️ Brightness", "🎨 Filter"], hint: "You want to cut off the edge." },
+                { q: "Your photo is on its side. Which tool fixes it?", a: "🔄 Rotate", w: ["✂️ Crop", "↔️ Flip", "☀️ Brightness"], hint: "You need to turn it round." },
+                { q: "Your photo is too dark. What should you change?", a: "☀️ Brightness", w: ["🔄 Rotation", "✂️ Crop", "↔️ Flip"], hint: "How light or dark it is." },
+                { q: "You made a mistake while editing. Which shortcut undoes it?", a: "Ctrl + Z", w: ["Ctrl + S", "Ctrl + P", "Ctrl + C"], hint: "You learned it in World 1." },
+                { q: "A photo is too big to email. What should you do?", a: "Resize it to make it smaller", w: ["Rotate it", "Flip it", "Print it"], hint: "Fewer pixels means a smaller file." },
+                { q: "Which file type can have a see-through background?", a: "PNG", w: ["JPG", "MP3", "TXT"], hint: "It's often used for logos.", spicy: true },
+                { q: "Making a photo smaller changes...", a: "How many pixels it has", w: ["What is in the photo", "Who took it", "Its name"], hint: "Size is all about pixels.", spicy: true }
+              ]
+            }
+          ],
+          side: {
+            id: "side", type: "match", title: "Editing words", e: ["Explore"], ask: "What does {a} mean?",
+            prompt: "Match each word to what it does.",
+            hint: "Think about what the word means in real life.",
+            pairs: [
+              { a: "Crop", b: "✂️ Cut off the edges" },
+              { a: "Rotate", b: "🔄 Turn it round" },
+              { a: "Flip", b: "↔️ Mirror it" },
+              { a: "Resize", b: "📏 Make it bigger or smaller" },
+              { a: "Filter", b: "🎨 Add an effect to the whole picture" },
+              { a: "Brightness", b: "☀️ How light or dark it is" },
+              { a: "Pixel", b: "🟦 A tiny square of colour" },
+              { a: "Zoom", b: "🔍 Get a closer look" }
+            ],
+            counts: { chilled: 4, normal: 6, spicy: 8 }
+          }
+        },
+        {
+          id: "w3l2", title: "Poster power", icon: "🖼️",
+          missions: [
+            {
+              id: "m1", type: "watch", title: "What makes a good poster?", e: ["Express", "Evaluate"],
+              video: null,
+              cards: [
+                { pic: "🎯👀", text: "Every poster has a PURPOSE, why it was made, and an AUDIENCE, who it's for." },
+                { pic: "🔠", text: "Make the headline BIG and bold, so people can read it from across the room." },
+                { pic: "📍📅⏰", text: "Give the key facts: WHAT is happening, WHERE it is and WHEN it is." },
+                { pic: "⬛⬜", text: "Pick colours that are easy to read. Dark text on a light background works best." },
+                { pic: "🖼️", text: "One or two good pictures beat lots of small ones. Leave some space." },
+                { pic: "🔍✅", text: "Check your spelling and your facts before you print it or share it." }
+              ],
+              questions: [
+                { q: "A poster's AUDIENCE is...", a: "The people it's for", w: ["The person who made it", "The printer", "The wall it goes on"], hint: "Who will read it?" },
+                { q: "Which facts should an event poster give?", a: "What, where and when", w: ["Your name, age and school", "Colour, size and font", "None, just pictures"], hint: "What's on, where is it and when is it?" },
+                { q: "Which is easiest to read?", a: "Dark text on a light background", w: ["Yellow text on white", "Red text on green", "Grey text on grey"], hint: "You want lots of difference between the text and the background." }
+              ]
+            },
+            {
+              id: "m2", type: "poster", title: "Make your poster", e: ["Express", "Evaluate", "Exhibit"],
+              prompt: "Make a poster for an event. Fill in each part, then check it.",
+              events: [
+                { name: "Games night", head: "GAMES NIGHT", pics: ["🎮", "🕹️", "🏆", "🎲"] },
+                { name: "Football match", head: "BIG MATCH", pics: ["⚽", "🥅", "🏆", "👟"] },
+                { name: "Film night", head: "FILM NIGHT", pics: ["🎬", "🍿", "🎥", "⭐"] },
+                { name: "Bake sale", head: "BAKE SALE", pics: ["🧁", "🍪", "🍰", "🍩"] }
+              ],
+              themes: [
+                { name: "Night", bg: "#1d1650", fg: "#FFD23F" },
+                { name: "Sunny", bg: "#FFD23F", fg: "#1d1650" },
+                { name: "Clean", bg: "#ffffff", fg: "#222222" },
+                { name: "Ocean", bg: "#0b7285", fg: "#ffffff" },
+                { name: "Lemon", bg: "#ffffff", fg: "#ffe066" },
+                { name: "Clash", bg: "#2f9e44", fg: "#e03131" }
+              ]
+            },
+            {
+              id: "m3", type: "spot", title: "Spot the poster mistakes", e: ["Evaluate"], frame: "poster",
+              prompt: "This poster has some problems. Find them.",
+              win: "Sharp eyes! Now you know what to avoid on your own posters.",
+              flags: [
+                { id: "small", label: "Headline too small", why: "Nobody will see it from across the room. Headlines should be big and bold." },
+                { id: "pale", label: "Hard to read colours", why: "Yellow on white is really hard to read. Dark text on a light background works best." },
+                { id: "date", label: "Wrong date", why: "There's no 31st of February! Always check your facts." },
+                { id: "spell", label: "Spelling mistake", why: "Evryone should be everyone. Always check your spelling." },
+                { id: "clutter", label: "Too many pictures", why: "Lots of little pictures look messy. One or two good ones are better." }
+              ],
+              parts: [
+                { role: "tiny", text: "games night", flag: "small" },
+                { role: "clutter", text: "🎮🍕🎉🎈🎁🎲🏆🎧🍩⭐🎮🍕🎉", flag: "clutter" },
+                { role: "pale", text: "Free pizza and prizes for the winners!", flag: "pale" },
+                { role: "line", text: "📍 In the main hall" },
+                { role: "line", text: "📅 Friday 31st February", flag: "date" },
+                { role: "line", text: "⏰ 6pm to 8pm" },
+                { role: "line", text: "Evryone welcome. Bring a friend!", flag: "spell" }
+              ],
+              counts: { chilled: 3, normal: 4, spicy: 5 }
+            }
+          ],
+          side: {
+            id: "side", type: "practical", title: "Make it for real", e: ["Express", "Exhibit"],
+            intro: "Make a real poster on your laptop. Tick each step when you've done it.",
+            steps: [
+              "Open Word or PowerPoint and start a blank page.",
+              "Type a big headline and make it bold.",
+              "Add what, where and when.",
+              "Insert one good picture.",
+              "Check your spelling, then save it in your Level Up folder."
+            ],
+            introTouch: "Make a real poster on your phone or tablet. Tick each step when you've done it.",
+            stepsTouch: [
+              "Open a document, slides or design app.",
+              "Type a big headline and make it bold.",
+              "Add what, where and when.",
+              "Add one good picture.",
+              "Check your spelling, then save it."
+            ],
+            done: "I made my poster"
+          }
+        },
+        {
+          id: "w3l3", title: "Lights, camera", icon: "🎬",
+          missions: [
+            {
+              id: "m1", type: "watch", title: "Making a short video", e: ["Express"],
+              video: null,
+              cards: [
+                { pic: "🎬⏱️", text: "A good short video tells one simple story. 15 seconds is plenty." },
+                { pic: "📝", text: "Plan it first with a STORYBOARD. It's a row of boxes showing each shot in order." },
+                { pic: "🔭🔍", text: "Mix up your shots. A WIDE shot shows the whole scene. A CLOSE-UP shows the detail." },
+                { pic: "✂️🔤🎵", text: "Then edit it. TRIM off the boring bits, and add a title and some music." },
+                { pic: "🙋", text: "Always ask before you film someone. Never share faces, names or where you are online." },
+                { pic: "💾", text: "When it's finished, EXPORT it. That turns your project into a video file, like an MP4, that you can share." }
+              ],
+              questions: [
+                { q: "A storyboard is...", a: "A plan of your shots, in order", w: ["A board for surfing", "The last scene", "A type of camera"], hint: "You make it before you film." },
+                { q: "Which shot shows lots of detail?", a: "🔍 A close-up", w: ["🔭 A wide shot", "⬛ A black screen", "🎵 The music"], hint: "Close means near." },
+                { q: "Trimming a clip means...", a: "Cutting off the bits you don't want", w: ["Making it louder", "Adding a filter", "Sending it to a friend"], hint: "Like trimming a hedge." }
+              ]
+            },
+            {
+              id: "m2", type: "order", title: "Storyboard it", e: ["Express"],
+              prompt: "Put the shots in order to tell the story.",
+              hint: "What happens first? What happens next?",
+              sets: [
+                { name: "Penalty!", cards: [
+                  { t: "Title: PENALTY!", pic: "🔤" },
+                  { t: "Wide shot: the goal and the keeper", pic: "🥅" },
+                  { t: "Close-up: the ball on the spot", pic: "⚽" },
+                  { t: "The run up and the shot", pic: "🏃" },
+                  { t: "The ball hits the back of the net", pic: "💥" },
+                  { t: "The end: GOAL!", pic: "🎉" }
+                ] },
+                { name: "Making toast", cards: [
+                  { t: "Title: HOW TO MAKE TOAST", pic: "🔤" },
+                  { t: "Wide shot: the kitchen, the bread and the toaster", pic: "🍞" },
+                  { t: "Close-up: the bread going into the toaster", pic: "⬇️" },
+                  { t: "The toast pops up", pic: "⬆️" },
+                  { t: "Spreading the butter", pic: "🧈" },
+                  { t: "The end: the first bite", pic: "😋" }
+                ] },
+                { name: "Grow a sunflower", cards: [
+                  { t: "Title: GROW A SUNFLOWER", pic: "🔤" },
+                  { t: "Wide shot: a pot of soil on the windowsill", pic: "🌿" },
+                  { t: "Close-up: pushing the seed into the soil", pic: "🌰" },
+                  { t: "Watering the pot", pic: "💧" },
+                  { t: "Speeded up: the shoot grows", pic: "🌱" },
+                  { t: "The end: a giant sunflower", pic: "🌻" }
+                ] }
+              ],
+              counts: { chilled: 4, normal: 5, spicy: 6 }
+            },
+            {
+              id: "m3", type: "quiz", title: "Video know-how", e: ["Express", "Exchange"],
+              questions: [
+                { q: "Your video is 2 minutes long but it should be 15 seconds. What do you do?", a: "Trim it", w: ["Rotate it", "Print it", "Make it brighter"], hint: "Cut off the bits you don't need." },
+                { q: "What does EXPORT do?", a: "Turns your project into a video file", w: ["Deletes the video", "Plays some music", "Opens the camera"], hint: "It's the very last step." },
+                { q: "Which one is a video file?", a: "goal.mp4", w: ["goal.jpg", "goal.docx", "goal.xlsx"], hint: "MP4 is for video." },
+                { q: "Before you film a friend, you should...", a: "Ask if it's OK", w: ["Film them secretly", "Post it straight away", "Tag their school"], hint: "Would you want to be filmed without being asked?" },
+                { q: "Can you use any song you like in a video you post online?", a: "No, most songs are protected by copyright", w: ["Yes, if it's on the radio", "Yes, if you like it", "Yes, if it's quiet"], hint: "Songs belong to the people who made them." },
+                { q: "A transition is...", a: "The effect between two clips", w: ["The title at the start", "How loud the music is", "The camera battery"], hint: "It takes you from one clip to the next.", spicy: true },
+                { q: "Frame rate means...", a: "How many pictures are shown each second", w: ["The size of the frame", "How loud it is", "The colour of the video"], hint: "A video is lots of pictures shown really fast.", spicy: true }
+              ]
+            }
+          ],
+          side: {
+            id: "side", type: "practical", title: "Make a 15 second video", e: ["Express", "Exhibit"],
+            intro: "Make a real 15 second video. Film objects, not people. Tick each step when you've done it.",
+            steps: [
+              "Plan 3 to 5 shots in a storyboard. Draw them or write them down.",
+              "Film each shot. Film objects, not faces.",
+              "Open a video editor and add your clips in order.",
+              "Trim it to about 15 seconds and add a title.",
+              "Export it and save it in your Level Up folder."
+            ],
+            introTouch: "Make a real 15 second video. Film objects, not people. Tick each step when you've done it.",
+            stepsTouch: [
+              "Plan 3 to 5 shots in a storyboard. Draw them or write them down.",
+              "Film each shot with the camera app. Film objects, not faces.",
+              "Open a video editing app and add your clips in order.",
+              "Trim it to about 15 seconds and add a title.",
+              "Export it and save it to your device."
+            ],
+            done: "I made my video"
+          }
+        },
+        {
+          id: "w3boss", title: "Pixel Boss", icon: "🌫️", boss: true,
+          bossName: "The Blur",
+          missions: [
+            {
+              id: "m1", type: "boss", title: "Beat The Blur", e: ["Express", "Evaluate"],
+              counts: { chilled: 6, normal: 9, spicy: 12 },
+              questions: [
+                { q: "The tiny squares that make up a digital image are called...", a: "Pixels", w: ["Bytes", "Bricks", "Folders"], hint: "Pic + el." },
+                { q: "Which tool cuts away the edges of a photo?", a: "✂️ Crop", w: ["🔄 Rotate", "↔️ Flip", "☀️ Brightness"], hint: "Think scissors." },
+                { q: "A photo is on its side. You should...", a: "Rotate it", w: ["Crop it", "Print it", "Make it darker"], hint: "Turn it round." },
+                { q: "Flip makes a picture...", a: "Mirror the other way", w: ["Turn upside down", "Get bigger", "Go black and white"], hint: "Like looking in a mirror." },
+                { q: "Before you use a photo from the internet, you should...", a: "Check you're allowed to use it", w: ["Crop out the name", "Change the colours", "Just use it"], hint: "Photos belong to the person who took them." },
+                { q: "A poster's AUDIENCE is...", a: "The people it's for", w: ["The person who made it", "The font", "The printer"], hint: "Who will read it?" },
+                { q: "Which colours are easiest to read?", a: "Dark text on a light background", w: ["Yellow text on white", "Red text on green", "Grey text on grey"], hint: "Lots of difference between them." },
+                { q: "Every event poster needs...", a: "What, where and when", w: ["Lots of tiny pictures", "Really small writing", "No headline"], hint: "The key facts." },
+                { q: "A storyboard is...", a: "A plan of your shots", w: ["A finished film", "A type of camera", "A video file"], hint: "You make it before you film." },
+                { q: "Trimming a video means...", a: "Cutting off the bits you don't need", w: ["Making it louder", "Making it brighter", "Sending it to a friend"], hint: "Like trimming a hedge." },
+                { q: "PNG is good for logos because...", a: "It can have a see-through background", w: ["It's always the smallest file", "It can play sound", "It can't be edited"], hint: "No white box around the logo.", spicy: true },
+                { q: "Resizing a photo to make it smaller...", a: "Makes the file quicker to send", w: ["Changes what's in it", "Deletes it", "Makes it sharper"], hint: "Fewer pixels, smaller file.", spicy: true },
+                { q: "Exporting a video...", a: "Saves it as a file you can share, like an MP4", w: ["Deletes the clips", "Adds music", "Turns it into a photo"], hint: "It's the very last step.", spicy: true }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
-      id: "w4", num: 4, name: "Numbers", icon: "📊", colour: "#FF9F43", status: "soon",
+      id: "w4", num: 4, name: "Numbers", icon: "📊", colour: "#FF9F43", status: "open",
       ocn: "Spreadsheet Software", code: ["🌈", "🍕", "🐶"],
-      intro: "League tables, budgets and your first formulas.", levels: []
+      intro: "League tables, budgets and your first formulas.",
+      levels: [
+        {
+          id: "w4l1", title: "Cell spotter", icon: "🔢",
+          missions: [
+            {
+              id: "m1", type: "watch", title: "What is a spreadsheet?", e: ["Explore"],
+              video: null,
+              cards: [
+                { pic: "📊", text: "A SPREADSHEET is a grid for working with numbers. It can do the sums for you." },
+                { pic: "⬇️🔤", text: "COLUMNS go down. Each one has a letter: A, B, C and so on." },
+                { pic: "➡️🔢", text: "ROWS go across. Each one has a number: 1, 2, 3 and so on." },
+                { pic: "🟩", text: "Each box is a CELL. Its name is its column letter, then its row number, like B3." },
+                { pic: "✍️", text: "A cell can hold text, a number or a formula." },
+                { pic: "🏆💷", text: "People use spreadsheets for league tables, budgets, wages, scores and lots more." }
+              ],
+              questions: [
+                { q: "The boxes in a spreadsheet are called...", a: "Cells", w: ["Bricks", "Pixels", "Windows"], hint: "Like the cells in a honeycomb." },
+                { q: "Columns are named with...", a: "Letters", w: ["Numbers", "Colours", "Emojis"], hint: "A, B, C..." },
+                { q: "What is the name of the cell in column C, row 2?", a: "C2", w: ["2C", "CC", "B2"], hint: "Letter first, then the number." }
+              ]
+            },
+            {
+              id: "m2", type: "sheet", title: "Find the cell", e: ["Explore"],
+              prompt: "This is a pretend spreadsheet for a snack shop. Do each job.",
+              grid: [
+                ["Snack", "Price", "Sold"],
+                ["Crisps", 0.8, 12],
+                ["Chocolate", 1.2, 9],
+                ["Juice", 1, 15],
+                ["Apple", 0.5, 4],
+                ["Toast", 0.6, 7],
+                ["Banana", 0.4, null]
+              ],
+              money: ["B"],
+              tasks: [
+                { k: "tap" },
+                { k: "find" },
+                { k: "type", ref: "C7", value: 6, ask: "The shop sold 6 bananas. Type 6 into cell C7, then press Enter." },
+                { k: "read" },
+                { k: "tap" }
+              ],
+              counts: { chilled: 3, normal: 4, spicy: 5 }
+            },
+            {
+              id: "m3", type: "sort", title: "Text, number or formula?", e: ["Explore"],
+              prompt: "What kind of data is in each cell?",
+              hint: "Formulas always start with =. Numbers are just digits. Everything else is text.",
+              buckets: [
+                { id: "text", label: "Text", pic: "🔤", sub: "words" },
+                { id: "num", label: "Number", pic: "🔢", sub: "just a number" },
+                { id: "formula", label: "Formula", pic: "🧮", sub: "starts with =" }
+              ],
+              cards: [
+                { t: "Crisps", pic: "🟩", b: "text" }, { t: "12", pic: "🟩", b: "num" }, { t: "=B2+B3", pic: "🟩", b: "formula" },
+                { t: "Tuesday", pic: "🟩", b: "text" }, { t: "3.50", pic: "🟩", b: "num" }, { t: "=SUM(A1:A5)", pic: "🟩", b: "formula" },
+                { t: "Lightning Lions", pic: "🟩", b: "text" }, { t: "100", pic: "🟩", b: "num" }, { t: "=C2*2", pic: "🟩", b: "formula" },
+                { t: "Total", pic: "🟩", b: "text" }, { t: "7", pic: "🟩", b: "num" }, { t: "=B7-B6", pic: "🟩", b: "formula" }
+              ],
+              counts: { chilled: 6, normal: 9, spicy: 12 }
+            }
+          ],
+          side: {
+            id: "side", type: "match", title: "Spreadsheet words", e: ["Explore"], ask: "What does {a} mean?",
+            prompt: "Match each word to what it means.",
+            hint: "Think about the snack shop spreadsheet.",
+            pairs: [
+              { a: "Cell", b: "🟩 One box in the grid" },
+              { a: "Column", b: "⬇️ Cells going down, named with a letter" },
+              { a: "Row", b: "➡️ Cells going across, named with a number" },
+              { a: "Cell reference", b: "📍 A cell's name, like B3" },
+              { a: "Formula", b: "🧮 A sum that starts with =" },
+              { a: "Sort", b: "🔃 Put the rows in order" },
+              { a: "Chart", b: "📊 A picture of the numbers" },
+              { a: "Data", b: "🗂️ The facts and numbers you put in" }
+            ],
+            counts: { chilled: 4, normal: 6, spicy: 8 }
+          }
+        },
+        {
+          id: "w4l2", title: "League table", icon: "🏆",
+          missions: [
+            {
+              id: "m1", type: "watch", title: "Sorting and charts", e: ["Explore", "Evaluate"],
+              video: null,
+              cards: [
+                { pic: "🏆⚽", text: "A league table is a spreadsheet. Each row is a team. Each column is a fact about the team." },
+                { pic: "🔃", text: "SORT puts the rows in order. Sort points from largest to smallest and the top team comes first." },
+                { pic: "🔤", text: "You can sort text too. A to Z puts names in alphabetical order." },
+                { pic: "📊", text: "A CHART turns numbers into a picture, so you can compare them at a glance." },
+                { pic: "📏", text: "In a bar chart, the longest bar shows the biggest number." },
+                { pic: "🏷️", text: "Every chart needs a title and labels, so people know what it shows." }
+              ],
+              questions: [
+                { q: "You sort the points from largest to smallest. Who comes first?", a: "The team with the most points", w: ["The team with the fewest points", "The team with the longest name", "A random team"], hint: "Largest first." },
+                { q: "A chart is...", a: "A picture of the numbers", w: ["A list of names", "A type of cell", "A spelling check"], hint: "It turns numbers into a picture." },
+                { q: "In a bar chart, the longest bar shows...", a: "The biggest number", w: ["The smallest number", "The first name", "The newest team"], hint: "More means longer." }
+              ]
+            },
+            {
+              id: "m2", type: "sheet", title: "Sort the league", e: ["Explore", "Evaluate"],
+              prompt: "This is a pretend league table. Do each job.",
+              grid: [
+                ["Team", "Won", "Drawn", "Points"],
+                ["Rocket Rovers", 3, 2, 11],
+                ["Lightning Lions", 5, 1, 16],
+                ["Pixel Pandas", 2, 4, 10],
+                ["Turbo Tigers", 4, 3, 15],
+                ["Galaxy Geckos", 1, 1, 4],
+                ["Thunder Wolves", 4, 0, 12]
+              ],
+              tools: ["sort", "chart"],
+              tasks: [
+                { k: "sort", col: "D", dir: "desc", ask: "Sort the league by Points, largest first.", hint: "Pick any cell in the Points column, then press Sort largest first." },
+                { k: "read", ref: "A2", ask: "Who is top of the league now?", hint: "Look at the first team, just under the headings." },
+                { k: "chart", col: "D", ask: "Make a bar chart of the Points." },
+                { k: "read", ref: "A7", ask: "Look at the chart. Which team has the shortest bar?", hint: "Find the shortest orange bar." },
+                { k: "sort", col: "A", dir: "asc", ask: "Now sort the teams by name, A to Z." }
+              ],
+              counts: { chilled: 3, normal: 4, spicy: 5 }
+            },
+            {
+              id: "m3", type: "quiz", title: "Charts and sorting", e: ["Explore", "Evaluate"],
+              questions: [
+                { q: "To put the top team first, you sort the points...", a: "Largest to smallest", w: ["Smallest to largest", "A to Z", "By colour"], hint: "The top team has the most points." },
+                { q: "To put names in alphabetical order, you sort...", a: "A to Z", w: ["Z to A", "Largest to smallest", "By length"], hint: "Like a dictionary." },
+                { q: "Every chart should have...", a: "A title and labels", w: ["Lots of colours", "No numbers", "A password"], hint: "So people know what it shows." },
+                { q: "Which chart is best for comparing the points of six teams?", a: "📊 Bar chart", w: ["🥧 Pie chart", "📈 Line graph", "🗺️ Map"], hint: "Bars side by side are easy to compare." },
+                { q: "Which chart shows parts of a whole, like how you spend your day?", a: "🥧 Pie chart", w: ["📊 Bar chart", "📈 Line graph", "🗺️ Map"], hint: "Think of slices." },
+                { q: "Which chart shows how something changes over time?", a: "📈 Line graph", w: ["🥧 Pie chart", "📊 Bar chart", "🗺️ Map"], hint: "Like the temperature each day.", spicy: true },
+                { q: "Before you sort a table, you should select...", a: "The whole table, so each row stays together", w: ["Just one cell in another table", "Nothing at all", "Only the chart"], hint: "You don't want teams mixed up with the wrong points.", spicy: true }
+              ]
+            }
+          ],
+          side: {
+            id: "side", type: "order", title: "Top of the league", e: ["Explore"], setIcon: "🏆",
+            prompt: "Put the teams in order. Most points first.",
+            hint: "Find the biggest number of points first.",
+            sets: [
+              { name: "Group A", cards: [
+                { t: "Lightning Lions: 16 points", pic: "🦁" },
+                { t: "Turbo Tigers: 15 points", pic: "🐯" },
+                { t: "Thunder Wolves: 12 points", pic: "🐺" },
+                { t: "Rocket Rovers: 11 points", pic: "🚀" },
+                { t: "Pixel Pandas: 10 points", pic: "🐼" },
+                { t: "Galaxy Geckos: 4 points", pic: "🦎" }
+              ] },
+              { name: "Group B", cards: [
+                { t: "Sky Eagles: 21 points", pic: "🦅" },
+                { t: "Dolphin Dashers: 18 points", pic: "🐬" },
+                { t: "Shark Attack: 17 points", pic: "🦈" },
+                { t: "Busy Bees: 9 points", pic: "🐝" },
+                { t: "Turtle Power: 6 points", pic: "🐢" },
+                { t: "Spiky Hogs: 2 points", pic: "🦔" }
+              ] },
+              { name: "Group C", cards: [
+                { t: "Fox United: 19 points", pic: "🦊" },
+                { t: "Owl City: 14 points", pic: "🦉" },
+                { t: "Dragon FC: 13 points", pic: "🐉" },
+                { t: "Snake Athletic: 11 points", pic: "🐍" },
+                { t: "Bear Town: 8 points", pic: "🐻" },
+                { t: "Frog Rovers: 3 points", pic: "🐸" }
+              ] }
+            ],
+            counts: { chilled: 4, normal: 5, spicy: 6 }
+          }
+        },
+        {
+          id: "w4l3", title: "Budget boss", icon: "💷",
+          missions: [
+            {
+              id: "m1", type: "watch", title: "Your first formulas", e: ["Explore"],
+              video: null,
+              cards: [
+                { pic: "🧮", text: "A FORMULA does a sum for you. Every formula starts with an equals sign: =" },
+                { pic: "➕➖✖️➗", text: "Use + to add and - to take away. Use * to times and / to divide." },
+                { pic: "📍", text: "Use cell names, not numbers. =B2+B3 adds whatever is in B2 and B3." },
+                { pic: "🔄", text: "Change a number and the answer updates by itself. That's the magic of spreadsheets." },
+                { pic: "➕", text: "SUM adds up a whole range. =SUM(B2:B5) adds every cell from B2 to B5." },
+                { pic: "💷", text: "A BUDGET shows how much you can spend and what you spend it on, so you know what's left." }
+              ],
+              questions: [
+                { q: "Every formula starts with...", a: "=", w: ["+", "#", "?"], hint: "The equals sign." },
+                { q: "Which sign means times in a spreadsheet?", a: "*", w: ["x", "+", "/"], hint: "It's the star." },
+                { q: "=SUM(B2:B5) adds up...", a: "Every cell from B2 to B5", w: ["Just B2 and B5", "The whole spreadsheet", "Column A"], hint: "The colon means to." }
+              ]
+            },
+            {
+              id: "m2", type: "sheet", title: "Party budget", e: ["Explore", "Express"],
+              prompt: "You have £50 for an end of term party. Use formulas to check the budget.",
+              grid: [
+                ["Item", "Cost"],
+                ["Pizza", 12],
+                ["Drinks", 6],
+                ["Prizes", 10],
+                ["Balloons", 3],
+                ["Total", null],
+                ["Budget", 50],
+                ["Left", null],
+                ["Biggest", null]
+              ],
+              money: ["B"],
+              tasks: [
+                { k: "formula", ref: "B6", want: "=B2+B3+B4+B5", ask: "In B6, add up all the costs. Type =B2+B3+B4+B5 and press Enter.", askHard: "In B6, add up all the costs with a formula." },
+                { k: "change", ref: "B2", value: 15, watch: "B6", ask: "Pizza now costs £15. Change B2 to 15 and watch the total." },
+                { k: "formula", ref: "B8", want: "=B7-B6", ask: "How much is left? In B8 type =B7-B6 and press Enter.", askHard: "In B8, work out how much money is left." },
+                { k: "formula", ref: "B6", want: "=SUM(B2:B5)", needs: "SUM", ask: "SUM is quicker. In B6 type =SUM(B2:B5) and press Enter.", askHard: "Use SUM in B6 to add up B2 to B5." },
+                { k: "formula", ref: "B9", want: "=MAX(B2:B5)", needs: "MAX", ask: "In B9, find the biggest cost. Type =MAX(B2:B5) and press Enter.", askHard: "In B9, use MAX to find the biggest cost." }
+              ],
+              counts: { chilled: 3, normal: 4, spicy: 5 }
+            },
+            {
+              id: "m3", type: "sort", title: "Will it work?", e: ["Evaluate"],
+              prompt: "Will each formula work?",
+              hint: "Does it start with =? Does it use * to times and / to divide? Are the brackets and the colon right?",
+              buckets: [
+                { id: "yes", label: "Will work", pic: "✅", sub: "" },
+                { id: "no", label: "Won't work", pic: "❌", sub: "" }
+              ],
+              cards: [
+                { t: "=B2+B3", pic: "🧮", b: "yes" }, { t: "B2+B3", pic: "🧮", b: "no" },
+                { t: "=SUM(B2:B5)", pic: "🧮", b: "yes" }, { t: "=B2xB3", pic: "🧮", b: "no" },
+                { t: "=B2*B3", pic: "🧮", b: "yes" }, { t: "=SUM(B2 B5)", pic: "🧮", b: "no" },
+                { t: "=B7-B6", pic: "🧮", b: "yes" }, { t: "=B2+", pic: "🧮", b: "no" },
+                { t: "=B2/2", pic: "🧮", b: "yes" }, { t: "SUM(B2:B5)", pic: "🧮", b: "no" },
+                { t: "=MAX(B2:B5)", pic: "🧮", b: "yes" }, { t: "=B2÷2", pic: "🧮", b: "no" }
+              ],
+              counts: { chilled: 6, normal: 8, spicy: 12 }
+            }
+          ],
+          side: {
+            id: "side", type: "sheet", title: "Points machine", e: ["Explore", "Express"],
+            prompt: "Make the spreadsheet work out the league points for you.",
+            grid: [
+              ["Team", "Won", "Drawn", "Points"],
+              ["Rocket Rovers", 3, 2, null],
+              ["Lightning Lions", 5, 1, null],
+              ["Pixel Pandas", 2, 4, null],
+              ["Turbo Tigers", 4, 3, null]
+            ],
+            tools: ["fill", "sort"],
+            tasks: [
+              { k: "formula", ref: "D2", want: "=B2*3+C2", ask: "A win is 3 points and a draw is 1. In D2 type =B2*3+C2 and press Enter.", askHard: "In D2, work out the points. A win is 3 points and a draw is 1." },
+              { k: "fill", ref: "D2", to: 5, ask: "Copy the formula down. Pick D2, then press Fill down." },
+              { k: "sort", col: "D", dir: "desc", ask: "Sort by Points, largest first." },
+              { k: "read", ref: "A2", ask: "Who won the league?", hint: "Look at the first team, just under the headings." }
+            ]
+          }
+        },
+        {
+          id: "w4boss", title: "Numbers Boss", icon: "🧮", boss: true,
+          bossName: "The Cruncher",
+          missions: [
+            {
+              id: "m1", type: "boss", title: "Beat The Cruncher", e: ["Explore", "Evaluate"],
+              counts: { chilled: 6, normal: 9, spicy: 12 },
+              questions: [
+                { q: "A box in a spreadsheet is called a...", a: "Cell", w: ["Pixel", "Folder", "Window"], hint: "Every box has a name like B3." },
+                { q: "Columns are named with...", a: "Letters", w: ["Numbers", "Colours", "Shapes"], hint: "A, B, C..." },
+                { q: "The cell in column D, row 4 is called...", a: "D4", w: ["4D", "DD", "C4"], hint: "Letter first, then number." },
+                { q: "Every formula starts with...", a: "=", w: ["+", "*", "£"], hint: "The equals sign." },
+                { q: "Which formula adds B2 and B3?", a: "=B2+B3", w: ["B2+B3", "=B2xB3", "=B2-B3"], hint: "Start with = and use +." },
+                { q: "Which sign means times?", a: "*", w: ["x", "/", "-"], hint: "It's the star." },
+                { q: "=SUM(A1:A4) adds up...", a: "A1, A2, A3 and A4", w: ["Just A1 and A4", "Column B", "Nothing"], hint: "The colon means to." },
+                { q: "You change a number. The formula's answer...", a: "Updates by itself", w: ["Stays the same", "Gets deleted", "Turns red"], hint: "That's the magic of spreadsheets." },
+                { q: "To put the top team first, sort the points...", a: "Largest to smallest", w: ["Smallest to largest", "A to Z", "By colour"], hint: "The top team has the most." },
+                { q: "A chart turns numbers into...", a: "A picture", w: ["A sound", "A password", "A video"], hint: "Bars, slices or lines." },
+                { q: "Which formula finds the biggest number in B2 to B6?", a: "=MAX(B2:B6)", w: ["=MIN(B2:B6)", "=SUM(B2:B6)", "=BIG(B2:B6)"], hint: "Max is short for maximum.", spicy: true },
+                { q: "=AVERAGE(B2:B5) works out...", a: "The mean of B2 to B5", w: ["The total of B2 to B5", "The biggest of B2 to B5", "How many cells there are"], hint: "Add them up and share them out.", spicy: true },
+                { q: "When you fill a formula down, the cell names...", a: "Change to match each row", w: ["Stay exactly the same", "Get deleted", "Turn into letters"], hint: "=B2+C2 becomes =B3+C3 on the next row.", spicy: true }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
 
@@ -615,7 +1146,7 @@ window.LU_CONTENT = {
       { name: "Imaging Software Tools", pic: "🎨", world: "w3" },
       { name: "Spreadsheet Software", pic: "📊", world: "w4" },
       { name: "Presentation Software", pic: "📽️", world: null },
-      { name: "Capture, Edit and Present Video Sequences", pic: "🎬", world: null },
+      { name: "Capture, Edit and Present Video Sequences", pic: "🎬", world: "w3" },
       { name: "Social Media", pic: "💬", world: null },
       { name: "Using Mobile IT Devices", pic: "📱", world: null },
       { name: "Introduction to Cyber Security", pic: "🔐", world: null }

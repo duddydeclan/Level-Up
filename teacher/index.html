@@ -63,7 +63,7 @@
     <tr><th>Time</th><th>What happens</th></tr>
     <tr><td>5 mins</td><td>Warm-up from the 🏃 button: Fast Fingers (typing), Target Hunt (mouse) or Word Up (guess the IT word from a clue). Pupils try to beat their own best.</td></tr>
     <tr><td>8 mins</td><td>Mission 1, usually a Watch mission: short read-aloud cards, then 3 tap questions.</td></tr>
-    <tr><td>8 mins</td><td>Mission 2: a hands-on task (sort, label, shortcut keys).</td></tr>
+    <tr><td>8 mins</td><td>Mission 2: a hands-on task (sort, label, shortcut keys, photo editor, poster maker, storyboard or spreadsheet).</td></tr>
     <tr><td>4 mins</td><td>Choice break.</td></tr>
     <tr><td>8 mins</td><td>Mission 3, or the side quest for anyone who has already cleared the level.</td></tr>
     <tr><td>3 mins</td><td>Win screen and quick check-in. Note stars in the class tracker.</td></tr>
@@ -76,6 +76,7 @@
     <div class="card"><strong>No fail screens.</strong> Wrong answers show a hint and pupils try again. Stars are never taken away.</div>
     <div class="card"><strong>Fix-it round.</strong> After the boss, pupils answer again the questions they got wrong anywhere in the world (up to 10). Fixing them earns the badge and opens the next world.</div>
     <div class="card"><strong>Certificates.</strong> At the end of each world pupils type their name on a certificate, then download it, save it, and print it or email it to themselves. Level Up doesn't save the name.</div>
+    <div class="card"><strong>Worlds 3 and 4 are hands-on.</strong> Pupils fix photos, make and save their own poster, storyboard a short video, and work in a practice spreadsheet that really calculates: formulas, sorting, charts and fill down. Finishing World 4 opens the KS4 secret world for that pupil.</div>
     <div class="card"><strong>Shuffled every time.</strong> Questions and answers come in a different order on every go, so copying a neighbour doesn't work.</div>
   </div>
 
@@ -126,12 +127,12 @@
 </main>
 <footer>Level Up © 2026 Declan Duddy. All rights reserved.</footer>
 
-<script src="../assets/js/content.js?v=6"></script>
+<script src="../assets/js/content.js?v=7"></script>
 <script>
 (function () {
   var C = window.LU_CONTENT;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  var typeNames = { watch: "Watch", quiz: "Quiz", sort: "Sort", label: "Label", match: "Match", practical: "Practical", keys: "Shortcut keys", boss: "Boss quiz", spot: "Spot the red flags" };
+  var typeNames = { watch: "Watch", quiz: "Quiz", sort: "Sort", label: "Label", match: "Match", practical: "Practical", keys: "Shortcut keys", boss: "Boss quiz", spot: "Spot the mistakes", edit: "Photo editor", poster: "Make a poster", order: "Put in order", sheet: "Spreadsheet" };
 
   // Codes
   var ct = document.getElementById("code-table");
