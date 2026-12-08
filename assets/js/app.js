@@ -5,7 +5,7 @@
 
   var C = window.LU_CONTENT;
   var STORE_KEY = "levelup-v1";
-  var TEACHER_PIN = "2580";
+  var TEACHER_PIN = "2005";
   var canSave = true;
   var cleanups = [];
   var app = document.getElementById("app");
@@ -1418,6 +1418,7 @@
       difficultyPicker(function () { save(); }),
       toggle("Sound effects", "sound"),
       toggle("Read everything out loud", "autoRead"),
+      installRow(),
       el("div", { class: "set-row" },
         el("span", null, "New laptop? Use your world code"),
         el("button", { class: "btn small", type: "button", onclick: function () { m.close(); codeEntry(); } }, "Enter code")),
@@ -1541,6 +1542,27 @@
       cards,
       el("div", { class: "row center" }, el("button", { class: "btn big lime", type: "button", onclick: goMap }, "Back to map 🗺️")),
       footer())));
+  }
+
+  /* ================= Install as an app ================= */
+  var installPrompt = null;
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); installPrompt = e; });
+  window.addEventListener("appinstalled", function () { installPrompt = null; toast("Level Up is installed! Look for its icon. 🎉"); });
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  }
+  function installRow() {
+    if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) {
+      return el("div", { class: "set-row" }, el("span", null, "Level Up is running as an app ✅"));
+    }
+    if (!installPrompt) return null;
+    return el("div", { class: "set-row" },
+      el("span", null, "Install Level Up as an app"),
+      el("button", { class: "btn small lime", type: "button", onclick: function () {
+        var p = installPrompt;
+        installPrompt = null;
+        p.prompt();
+      } }, "Install"));
   }
 
   /* ================= Go ================= */
