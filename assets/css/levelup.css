@@ -19,7 +19,8 @@ body{
     var(--bg);
   background-attachment:fixed;
 }
-button{font:inherit;cursor:pointer;color:inherit}
+button{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.stats-compact{display:none}
 a{color:var(--cyan)}
 h1{font-size:clamp(28px,3.6vw,42px);font-weight:900;margin:6px 0 10px;line-height:1.15}
 h2{font-weight:900;line-height:1.2}
@@ -356,6 +357,18 @@ h2{font-weight:900;line-height:1.2}
 .diff .emoji{font-size:34px}
 .diff.picked{border-color:var(--lime);background:#24305a}
 
+/* On-screen keyboard (phones and tablets) */
+.vk-wrap{margin-top:16px}
+.vk-hidden{display:none}
+.vk{background:#0f0b2b;border:3px solid var(--edge);border-radius:20px;padding:8px 6px;max-width:660px;margin:0 auto;user-select:none;-webkit-user-select:none}
+.vk-row{display:flex;justify-content:center;gap:6px;margin:6px 0}
+.vk-key{flex:1 1 0;max-width:54px;height:54px;border-radius:10px;border:0;background:var(--paper);color:var(--ink);font-weight:900;font-size:20px;box-shadow:0 4px 0 var(--paper-d);padding:0;display:grid;place-items:center}
+.vk-key.tapped{animation:keytap .22s}
+.vk-ctrl{flex:1.8 1 0;max-width:110px;font-size:18px;background:#d9d3ff}
+.vk-ctrl.held{background:var(--yellow);box-shadow:0 1px 0 var(--yellow-d);transform:translateY(3px)}
+.vk-space{flex:5 1 0;max-width:none;background:#cfc9ff;opacity:.5;box-shadow:none}
+@keyframes keytap{50%{transform:translateY(3px);background:var(--lime)}}
+
 /* Warm-ups */
 .warm-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
 .warm-card{background:var(--paper);color:var(--ink);border:0;border-radius:20px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:21px;box-shadow:0 5px 0 var(--paper-d)}
@@ -400,12 +413,42 @@ h2{font-weight:900;line-height:1.2}
 @keyframes flash{0%,100%{filter:none}50%{filter:drop-shadow(0 0 10px #FF6B6B) brightness(1.5)}}
 
 @media (max-width:720px){
-  body{font-size:18px}
+  body{font-size:18px;padding-bottom:env(safe-area-inset-bottom)}
   .hide-narrow{display:none}
-  .topbar{padding:8px 10px;gap:6px}
+  .topbar{padding:calc(8px + env(safe-area-inset-top)) 10px 8px;gap:6px;flex-wrap:nowrap}
+  .brand{font-size:18px;gap:6px}
+  .brand-logo svg{width:32px;height:32px}
   .pill{padding:4px 8px;font-size:15px}
-  .iconbtn{width:44px;height:44px;font-size:20px}
-  .buckets,.buckets.three{grid-template-columns:1fr}
+  .stat-pill{display:none}
+  .stats-compact{display:inline-flex}
+  .iconbtn{width:42px;height:42px;font-size:20px;flex:none}
+  .screen{padding:18px 14px 8px}
+  .player{padding:12px 12px 6px}
+  .player-head{gap:10px;margin-bottom:10px}
+  .btn.big{font-size:21px;padding:12px 22px;min-height:58px}
+  .q-card{padding:16px}
+  .opt{min-height:62px;font-size:19px;padding:12px 14px}
+  .story-card{padding:18px 14px}
+  .map-hero{padding:12px 14px;gap:10px}
+  .hero-char{font-size:44px}
+  .buckets{grid-template-columns:repeat(2,1fr);gap:10px}
+  .buckets.three{grid-template-columns:repeat(3,1fr);gap:8px}
+  .bucket{min-height:150px;padding:8px}
+  .bucket-head{flex-direction:column;align-items:flex-start;gap:2px}
+  .bucket-head h3{font-size:18px}
+  .bucket-head .emoji{font-size:28px}
+  .chip-card{font-size:17px;min-height:50px;padding:8px 12px}
+  .chip-card.placed{font-size:14px;padding:4px 8px;min-height:36px}
+  .tray{padding:10px;gap:8px}
+  .kbd{min-width:70px;height:70px;font-size:26px}
+  .keys-stage{padding:14px}
+  .vk-key{height:46px;font-size:18px}
+  .vk-row{gap:4px}
+  .laptop-wrap{padding:4px}
+  .steps li{padding:8px 10px;gap:10px}
+  .step-text{font-size:18px}
+  .scale-q{font-size:19px}
+  .face{min-width:84px}
   .node{width:80px;height:80px;font-size:34px}
   .node.boss{width:92px;height:92px;font-size:44px}
   .node-wrap{width:130px}
@@ -416,5 +459,6 @@ h2{font-weight:900;line-height:1.2}
   .code-pad{grid-template-columns:repeat(3,80px)}
   .code-btn{width:80px;height:80px;font-size:42px}
 }
+@media (max-width:420px){.brand-name{display:none}.code-pad{grid-template-columns:repeat(3,76px)}.code-btn{width:76px;height:76px}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 @media print{.topbar,.confetti,.toast{display:none}}

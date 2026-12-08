@@ -189,6 +189,14 @@ window.LU_CONTENT = {
                 "Type the name: Level Up",
                 "Press Enter."
               ],
+              introTouch: "Now do it for real on your phone or tablet. Tick each step when you've done it.",
+              stepsTouch: [
+                "Open the Files app.",
+                "Go to Documents or your main storage.",
+                "Tap the menu (⋮ or ⋯) or the + button.",
+                "Choose New folder.",
+                "Type the name Level Up, then tap OK or Done."
+              ],
               done: "I made my folder!"
             }
           ],
@@ -228,6 +236,7 @@ window.LU_CONTENT = {
             {
               id: "m2", type: "keys", title: "Shortcut ninja", e: ["Explore"],
               intro: "Press the real keys on your keyboard. Hold Ctrl down, then tap the letter.",
+              introTouch: "Use the keyboard below. Tap Ctrl, then tap the letter. On a laptop you hold Ctrl down while you press the letter.",
               rounds: [
                 { key: "s", label: "Save" },
                 { key: "z", label: "Undo" },

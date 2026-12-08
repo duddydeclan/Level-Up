@@ -72,6 +72,11 @@
   function reducedMotion() {
     return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
+  // Phones and tablets: the main pointer is a finger, not a mouse
+  function isTouch() {
+    try { return window.matchMedia("(pointer: coarse)").matches || window.matchMedia("(hover: none)").matches; } catch (e) { return false; }
+  }
+  function tapWord(cap) { return isTouch() ? (cap ? "Tap" : "tap") : (cap ? "Click" : "click"); }
   function onCleanup(fn) { cleanups.push(fn); }
   function mount(node) {
     stopSpeech();
@@ -291,9 +296,10 @@
         el("span", { class: "brand-logo", html: LOGO }), el("span", { class: "brand-name" }, "LEVEL UP")),
       el("span", { class: "spacer" }),
       ch ? el("span", { class: "pill char-pill", title: "Your character" }, el("span", { class: "emoji" }, ch.emoji), el("span", { class: "hide-narrow" }, " " + ch.name)) : null,
-      el("span", { class: "pill", title: "Stars" }, "⭐ " + totalStars()),
-      el("span", { class: "pill", title: "Gems from side quests" }, "💎 " + totalGems()),
-      el("span", { class: "pill", title: "Boss badges" }, "🏆 " + totalBadges()),
+      el("span", { class: "pill stat-pill", title: "Stars" }, "⭐ " + totalStars()),
+      el("span", { class: "pill stat-pill", title: "Gems from side quests" }, "💎 " + totalGems()),
+      el("span", { class: "pill stat-pill", title: "Boss badges" }, "🏆 " + totalBadges()),
+      el("span", { class: "pill stats-compact", title: "Stars, gems and badges" }, "⭐" + totalStars() + " 💎" + totalGems() + " 🏆" + totalBadges()),
       el("button", { class: "iconbtn", type: "button", title: "Warm-up games", "aria-label": "Warm-up games", onclick: warmupMenu }, "🏃"),
       el("button", { class: "iconbtn", type: "button", title: "Settings", "aria-label": "Settings", onclick: settings }, "⚙️")
     );
@@ -371,7 +377,7 @@
     var arena = el("div", { class: "arena" });
     var holder = el("div", null);
     mount(slFrame(1, "Target practice", [
-      el("div", { class: "task-head" }, el("p", { class: "big-text" }, "Click each target as it appears."), sayBtn("Click each target as it appears.")),
+      el("div", { class: "task-head" }, el("p", { class: "big-text" }, tapWord(true) + " each target as it appears."), sayBtn(tapWord(true) + " each target as it appears.")),
       arena, holder]));
     function place() {
       arena.innerHTML = "";
@@ -459,8 +465,9 @@
     var fb = feedbackEl();
     var holder = el("div", null);
     var icon = el("button", { class: "dbl-folder", type: "button", "aria-label": "Secret folder" }, el("span", { class: "emoji" }, "📁"), el("span", null, "Secret"));
-    icon.addEventListener("click", function () { if (!done) setFb(fb, "hint", "Nearly! Click twice, quickly."); });
-    icon.addEventListener("dblclick", function () {
+    var lastTap = 0;
+    var word = isTouch() ? "Double-tap" : "Double-click";
+    function opened() {
       if (done) return;
       done = true;
       var secs = (Date.now() - t0) / 1000;
@@ -469,9 +476,17 @@
       icon.querySelector(".emoji").textContent = "📂";
       sfx("good"); setFb(fb, "good", "It opened! ✅");
       setTimeout(next, 800);
+    }
+    icon.addEventListener("dblclick", opened);
+    icon.addEventListener("click", function () {
+      if (done) return;
+      var now = Date.now();
+      if (isTouch() && now - lastTap < 500) { opened(); return; }
+      lastTap = now;
+      setFb(fb, "hint", "Nearly! " + tapWord(true) + " twice, quickly.");
     });
-    mount(slFrame(1, "Double-click", [
-      el("div", { class: "task-head" }, el("p", { class: "big-text" }, "Double-click the folder to open it."), sayBtn("Double-click the folder to open it. That means click twice, quickly.")),
+    mount(slFrame(1, word, [
+      el("div", { class: "task-head" }, el("p", { class: "big-text" }, word + " the folder to open it."), sayBtn(word + " the folder to open it. That means " + tapWord(false) + " twice, quickly.")),
       el("div", { class: "row center" }, icon), fb, holder]));
     skipLater(holder, 40000, function () { R.skillDetail.double = "skipped"; next(); });
   }
@@ -570,14 +585,15 @@
         el("div", { class: "sum" }, el("span", { class: "sum-n" }, (C.difficulties[sl.suggested] || {}).icon || "🙂"), el("span", null, "Start: " + ((C.difficulties[sl.suggested] || {}).label || "Normal")))),
       el("ul", { class: "sum-list" }, conf),
       el("p", { class: "small" }, "Puts them off: " + (po.length ? po.join(", ") : "nothing picked")),
-      el("p", { class: "small" }, "Done " + new Date(sl.date).toLocaleDateString("en-GB")));
+      el("p", { class: "small" }, "Done " + new Date(sl.date).toLocaleDateString("en-GB") +
+        (sl.touch ? " on a touch screen, so the skills score shows touch skills, not mouse skills." : " on a laptop.")));
   }
 
   function slResults(R) {
     var total = R.skills + R.knowledge;
     var sug = suggestDifficulty(total);
     S.startLine = {
-      done: true, date: new Date().toISOString(), skills: R.skills, knowledge: R.knowledge, total: total,
+      done: true, date: new Date().toISOString(), skills: R.skills, knowledge: R.knowledge, total: total, touch: isTouch(),
       skillDetail: R.skillDetail, conf: R.conf, putOff: R.putOff, suggested: sug
     };
     S.difficulty = sug;
@@ -772,12 +788,18 @@
     var list = el("div", { class: "mission-list" });
     lv.missions.forEach(function (ms, i) {
       var done = !!d.missions[ms.id];
+      // Missions run in order too: each one opens when the one before it is done
+      var mOpen = done || i === 0 || S.teacherOpen || !!d.missions[lv.missions[i - 1].id];
       list.appendChild(el("button", {
-        class: "mission-btn" + (done ? " done" : ""), type: "button",
-        onclick: function () { m.close(); runMission(w, lv, ms, false); }
-      }, el("span", { class: "mnum" }, done ? "⭐" : String(i + 1)),
+        class: "mission-btn" + (done ? " done" : "") + (mOpen ? "" : " locked"), type: "button",
+        "aria-disabled": String(!mOpen),
+        onclick: function () {
+          if (!mOpen) { toast("🔒 Finish Mission " + i + " first."); return; }
+          m.close(); runMission(w, lv, ms, false);
+        }
+      }, el("span", { class: "mnum" }, done ? "⭐" : mOpen ? String(i + 1) : "🔒"),
         el("span", { class: "mtitle" }, el("span", { class: "emoji" }, typeIcon(ms.type) + " "), ms.title),
-        el("span", { class: "mstate" }, done ? "Done ✓" : "Go ▶")));
+        el("span", { class: "mstate" }, done ? "Done ✓" : mOpen ? "Go ▶" : "🔒")));
     });
     if (lv.side) {
       var sideOpen = passed(w, lv);
@@ -1164,12 +1186,12 @@
     return '<svg viewBox="0 0 640 400" class="laptop" role="img" aria-label="A laptop">' +
       '<rect x="120" y="14" width="400" height="262" rx="18" fill="#2a2a3d" stroke="#55557a" stroke-width="4"/>' +
       '<g class="part" data-part="screen"><rect x="140" y="44" width="360" height="216" rx="6" fill="#1f5f8b"/><path d="M150 54 L300 54 L190 250 L150 250 Z" fill="#ffffff" opacity=".07"/></g>' +
-      '<g class="part" data-part="webcam"><circle cx="320" cy="29" r="15" fill="transparent"/><circle cx="320" cy="29" r="6" fill="#0d0d14" stroke="#8a8ab0" stroke-width="2"/></g>' +
+      '<g class="part" data-part="webcam"><circle cx="320" cy="29" r="24" fill="transparent"/><circle cx="320" cy="29" r="6" fill="#0d0d14" stroke="#8a8ab0" stroke-width="2"/></g>' +
       '<path d="M84 284 H556 L612 366 Q616 380 600 380 H40 Q24 380 28 366 Z" fill="#3b3b57" stroke="#55557a" stroke-width="4"/>' +
       '<g class="part" data-part="keyboard"><rect x="128" y="295" width="384" height="45" rx="6" fill="#26263a"/>' + keys + "</g>" +
       '<g class="part" data-part="trackpad"><rect x="266" y="346" width="108" height="27" rx="6" fill="#4d4d72" stroke="#7a7aa5" stroke-width="2"/></g>' +
-      '<g class="part" data-part="power"><circle cx="538" cy="306" r="17" fill="transparent"/><circle cx="538" cy="306" r="8" fill="#26263a" stroke="#a0a0c8" stroke-width="2"/><path d="M538 301 V306" stroke="#a0a0c8" stroke-width="2"/></g>' +
-      '<g class="part" data-part="usb"><rect x="34" y="342" width="52" height="34" fill="transparent"/><rect x="48" y="353" width="24" height="10" rx="2" fill="#0d0d14" stroke="#a0a0c8" stroke-width="2"/></g>' +
+      '<g class="part" data-part="power"><circle cx="538" cy="306" r="26" fill="transparent"/><circle cx="538" cy="306" r="8" fill="#26263a" stroke="#a0a0c8" stroke-width="2"/><path d="M538 301 V306" stroke="#a0a0c8" stroke-width="2"/></g>' +
+      '<g class="part" data-part="usb"><rect x="22" y="334" width="76" height="46" fill="transparent"/><rect x="48" y="353" width="24" height="10" rx="2" fill="#0d0d14" stroke="#a0a0c8" stroke-width="2"/></g>' +
       "</svg>";
   }
 
@@ -1188,7 +1210,7 @@
       p.addEventListener("click", function () { tap(p.dataset.part, p); });
     });
     ask();
-    function ask() { prompt.textContent = "Tap the " + order[i].label.toUpperCase(); if (S.autoRead) speak(prompt.textContent); }
+    function ask() { prompt.textContent = tapWord(true) + " the " + order[i].label.toUpperCase(); if (S.autoRead) speak(prompt.textContent); }
     function tap(part, node) {
       if (busy) return;
       var target = order[i];
@@ -1251,10 +1273,13 @@
   };
 
   ENGINES.practical = function (root, ms, done) {
-    var ticks = ms.steps.map(function () { return false; });
+    var touch = isTouch();
+    var steps = touch && ms.stepsTouch ? ms.stepsTouch : ms.steps;
+    var intro = touch && ms.introTouch ? ms.introTouch : ms.intro;
+    var ticks = steps.map(function () { return false; });
     var finishBtn = el("button", { class: "btn big lime", type: "button", disabled: true, onclick: done }, "✅ " + ms.done);
     var list = el("ol", { class: "steps" });
-    ms.steps.forEach(function (s, k) {
+    steps.forEach(function (s, k) {
       var li = el("li", null);
       var tick = el("button", { class: "tick", type: "button", "aria-pressed": "false", "aria-label": "Tick step " + (k + 1) });
       tick.addEventListener("click", function () {
@@ -1268,38 +1293,87 @@
       add(li, [tick, el("span", { class: "step-text" }, s), sayBtn(s)]);
       list.appendChild(li);
     });
-    root.appendChild(el("div", { class: "task-head" }, el("h2", { class: "q-text" }, ms.intro), sayBtn(ms.intro)));
+    root.appendChild(el("div", { class: "task-head" }, el("h2", { class: "q-text" }, intro), sayBtn(intro)));
     root.appendChild(list);
     root.appendChild(el("div", { class: "row center" }, finishBtn));
     root.appendChild(el("p", { class: "tip" }, "Stuck? Put your hand up. Asking for help is a skill too."));
   };
 
+  /* On-screen keyboard for phones and tablets. Ctrl is sticky: tap Ctrl, then the letter.
+     Holding Ctrl with one finger and tapping the letter with another works too. */
+  function virtualKeyboard(onCombo, onBare) {
+    var ctrlOn = false, wasOn = false, usedWhileHeld = false;
+    var ctrlKeys = [];
+    var node = el("div", { class: "vk", role: "group", "aria-label": "On-screen keyboard" });
+    function setCtrl(on) {
+      ctrlOn = on;
+      ctrlKeys.forEach(function (b) { b.classList.toggle("held", on); b.setAttribute("aria-pressed", String(on)); });
+    }
+    ["qwertyuiop", "asdfghjkl", "zxcvbnm"].forEach(function (row) {
+      var rowEl = el("div", { class: "vk-row" });
+      row.split("").forEach(function (ch) {
+        var b = el("button", { class: "vk-key", type: "button", "aria-label": ch.toUpperCase() }, ch.toUpperCase());
+        b.addEventListener("click", function () {
+          b.classList.remove("tapped"); void b.offsetWidth; b.classList.add("tapped");
+          if (ctrlOn) { usedWhileHeld = true; setCtrl(false); onCombo(ch); }
+          else onBare(ch);
+        });
+        rowEl.appendChild(b);
+      });
+      node.appendChild(rowEl);
+    });
+    function makeCtrl() {
+      var c = el("button", { class: "vk-key vk-ctrl", type: "button", "aria-pressed": "false" }, "Ctrl");
+      c.addEventListener("pointerdown", function () { wasOn = ctrlOn; usedWhileHeld = false; if (!ctrlOn) { setCtrl(true); sfx("pop"); } });
+      c.addEventListener("click", function (e) {
+        if (e.detail === 0) { setCtrl(!ctrlOn); return; }
+        if (wasOn || usedWhileHeld) setCtrl(false);
+      });
+      ctrlKeys.push(c);
+      return c;
+    }
+    node.appendChild(el("div", { class: "vk-row" }, makeCtrl(), el("span", { class: "vk-key vk-space", "aria-hidden": "true" }), makeCtrl()));
+    return { node: node, reset: function () { setCtrl(false); } };
+  }
+
   ENGINES.keys = function (root, ms, done) {
     var rounds = ms.rounds.slice(0, countFor(ms.counts, ms.rounds.length));
     var i = 0, locked = false;
+    var touch = isTouch();
     var fb = feedbackEl();
     var stage = el("div", { class: "keys-stage" });
-    root.appendChild(el("div", { class: "task-head" }, el("p", { class: "big-text" }, ms.intro), sayBtn(ms.intro)));
+    var intro = touch && ms.introTouch ? ms.introTouch : ms.intro;
+    root.appendChild(el("div", { class: "task-head" }, el("p", { class: "big-text" }, intro), sayBtn(intro)));
     root.appendChild(stage);
+    var vk = virtualKeyboard(function (k) { tryCombo(k); }, function () {
+      sfx("soft"); setFb(fb, "hint", "Tap Ctrl first, then the letter.");
+    });
+    var vkWrap = el("div", { class: "vk-wrap" + (touch ? "" : " vk-hidden") }, vk.node);
+    root.appendChild(vkWrap);
+    if (!touch) {
+      var vkToggle = el("button", { class: "linkbtn", type: "button" }, "No keyboard? Use the on-screen one");
+      vkToggle.addEventListener("click", function () { vkWrap.classList.remove("vk-hidden"); vkToggle.remove(); });
+      root.appendChild(vkToggle);
+    }
     root.appendChild(fb);
-    function onKey(e) {
+    function tryCombo(k) {
       var r = rounds[i];
       if (!r || locked) return;
-      var k = (e.key || "").toLowerCase();
-      if ((e.ctrlKey || e.metaKey) && k.length === 1) {
-        e.preventDefault();
-        if (k === r.key) {
-          locked = true;
-          var cap = stage.querySelector(".kbd.letter");
-          if (cap) cap.classList.add("pressed");
-          sfx("good"); setFb(fb, "good", praise() + " Ctrl + " + r.key.toUpperCase() + " is " + r.label + ".");
-          i++;
-          setTimeout(function () { locked = false; if (i >= rounds.length) finish(); else show(); }, 800);
-        } else {
-          sfx("soft");
-          setFb(fb, "hint", "That was Ctrl + " + k.toUpperCase() + ". For " + r.label + ", try again.");
-        }
+      if (k === r.key) {
+        locked = true;
+        var cap = stage.querySelector(".kbd.letter");
+        if (cap) { cap.textContent = r.key.toUpperCase(); cap.classList.add("pressed"); }
+        sfx("good"); setFb(fb, "good", praise() + " Ctrl + " + r.key.toUpperCase() + " is " + r.label + ".");
+        i++;
+        setTimeout(function () { locked = false; vk.reset(); if (i >= rounds.length) finish(); else show(); }, 800);
+      } else {
+        sfx("soft");
+        setFb(fb, "hint", "That was Ctrl + " + k.toUpperCase() + ". For " + r.label + ", try again.");
       }
+    }
+    function onKey(e) {
+      var k = (e.key || "").toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && k.length === 1) { e.preventDefault(); tryCombo(k); }
     }
     function finish() { document.removeEventListener("keydown", onKey); done(); }
     document.addEventListener("keydown", onKey);
@@ -1401,7 +1475,7 @@
     var startBtn = el("button", { class: "btn big lime", type: "button" }, "Start 🎯");
     mount(el("div", { class: "map-screen" }, topbar(), el("main", { class: "player" }, el("div", { class: "stage center" },
       el("h1", null, "🎯 Target Hunt"),
-      el("p", { class: "lead" }, "Click 10 targets as fast as you can."),
+      el("p", { class: "lead" }, tapWord(true) + " 10 targets as fast as you can."),
       info, arena, result), footer())));
     arena.appendChild(el("div", { class: "arena-start" }, startBtn));
     startBtn.addEventListener("click", function () { t0 = Date.now(); place(); });
@@ -1561,7 +1635,7 @@
     m = modal(el("div", null,
       el("h2", null, "🧑‍🏫 Teacher menu"),
       el("p", { class: "set-label" }, "Move this pupil to a level"),
-      el("p", { class: "small" }, "For a new laptop, a late starter or missed lessons. Earlier levels count as passed, with no stars."),
+      el("p", { class: "small" }, "To put a pupil back where they were after changing laptop or losing progress. Earlier levels count as passed, with no stars."),
       el("div", { class: "row wrap" }, moveBtns),
       el("p", { class: "set-label" }, "Locks"),
       el("div", { class: "row wrap" },
