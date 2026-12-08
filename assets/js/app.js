@@ -17,7 +17,7 @@
     return {
       v: 1, character: null, difficulty: "normal", sound: true, autoRead: false,
       startLine: null, levels: {}, bosses: {}, unlockedWorld: 0, ks4: false,
-      teacherOpen: false, skipped: {}, mistakes: {}, reviewDone: {}, certs: {}, best: { typing: 0, targets: 0, words: 0 }
+      teacherOpen: false, skipped: {}, mistakes: {}, reviewDone: {}, certs: {}, career: {}, best: { typing: 0, targets: 0, words: 0 }
     };
   }
   function loadState() {
@@ -28,7 +28,7 @@
         var saved = JSON.parse(raw);
         for (var k in saved) s[k] = saved[k];
         s.best = Object.assign({ typing: 0, targets: 0, words: 0 }, saved.best || {});
-        ["mistakes", "reviewDone", "certs", "skipped"].forEach(function (k) { if (!s[k] || typeof s[k] !== "object") s[k] = {}; });
+        ["mistakes", "reviewDone", "certs", "skipped", "career"].forEach(function (k) { if (!s[k] || typeof s[k] !== "object") s[k] = {}; });
       }
       localStorage.setItem("levelup-probe", "1");
       localStorage.removeItem("levelup-probe");
@@ -96,12 +96,13 @@
   function setFb(fb, kind, msg) { fb.className = "feedback " + kind; fb.textContent = msg; }
   function countFor(counts, max) {
     if (!counts) return max;
-    var n = counts[S.difficulty] || counts.normal || max;
+    var n = counts[S.difficulty] || (S.difficulty === "elite" ? max : counts.normal) || max;
     return Math.min(n, max);
   }
-  function optionCount() { return S.difficulty === "chilled" ? 2 : S.difficulty === "spicy" ? 4 : 3; }
+  function hardMode() { return S.difficulty === "spicy" || S.difficulty === "elite"; }
+  function optionCount() { return S.difficulty === "chilled" ? 2 : hardMode() ? 4 : 3; }
   function pickQuestions(qs, n) {
-    var pool = qs.filter(function (q) { return !q.spicy || S.difficulty === "spicy"; });
+    var pool = qs.filter(function (q) { return !q.spicy || hardMode(); });
     return n ? pool.slice(0, n) : pool;
   }
   function optionContent(text) {
@@ -665,7 +666,10 @@
         el("div", { class: "world-side" },
           el("span", { class: "badge-name" }, "🏅 " + w.ocn),
           el("span", { class: "world-status" }, status),
-          complete ? el("button", { class: "cert-btn", type: "button", onclick: function () { certificateScreen(w); } }, "📜 Certificate" + (S.certs[w.id] ? " ✓" : "")) : null)));
+          complete ? el("button", { class: "cert-btn", type: "button", onclick: function () { certificateScreen(w); } }, "📜 Certificate" + (S.certs[w.id] ? " ✓" : "")) : null,
+          open && w.career ? el("button", { class: "cert-btn career-btn" + (careerOpen(w) ? "" : " locked"), type: "button",
+            onclick: function () { if (careerOpen(w)) careerScreen(w); else toast("💼 Beat the boss to open Career Mode."); }
+          }, "💼 Career Mode" + (S.career[w.id] && S.career[w.id].done ? " ✓" : careerOpen(w) ? "" : " 🔒")) : null)));
 
       if (!w.levels.length) {
         for (var k = 0; k < 4; k++) {
@@ -1052,7 +1056,9 @@
         el("div", { class: "banner good" }, "🎓 You've finished every world!" + (ks4Now ? " The KS4 secret world is now open on the map." : "")),
       el("div", { class: "row center" },
         el("button", { class: "btn big yellow", type: "button", onclick: function () { certificateScreen(w); } }, "📜 Get your certificate"),
+        w.career ? el("button", { class: "btn", type: "button", onclick: function () { careerScreen(w); } }, "💼 Career Mode") : null,
         el("button", { class: "btn ghost", type: "button", onclick: goMap }, "Back to map 🗺️")),
+      w.career ? el("p", { class: "small center" }, "💼 Career Mode is open: do a real job as a " + w.career.title + " in " + w.career.app + ".") : null,
       footer()));
     confetti(140);
   }
@@ -1179,7 +1185,74 @@
     setTimeout(function () { input.focus(); }, 60);
   }
 
+  /* ---------- Career Mode: one real-software job per world ---------- */
+  function careerOpen(w) { return !!(w.career && (S.bosses[w.id] || S.teacherOpen)); }
+  function careerScreen(w) {
+    var c = w.career, touch = isTouch();
+    var rec = S.career[w.id] || (S.career[w.id] = { ticks: [], done: false });
+    var steps = (touch && c.stepsTouch ? c.stepsTouch : c.steps).slice();
+    var extra = hardMode() && c.stretch ? c.stretch.slice() : [];
+    var last = ["Show your teacher what you made."];
+    var total = steps.length + extra.length + 1;
+    var fb = feedbackEl();
+    var finishBtn = el("button", { class: "btn big lime", type: "button" }, rec.done ? "✅ Job done again" : "✅ I've finished the job");
+    function allTicked() { for (var k = 0; k < total; k++) if (!rec.ticks[k]) return false; return true; }
+    function list(items, offset) {
+      var ol = el("ol", { class: "steps" });
+      items.forEach(function (txt, j) {
+        var k = offset + j;
+        var li = el("li", { class: rec.ticks[k] ? "ticked" : null });
+        var tick = el("button", { class: "tick", type: "button", "aria-pressed": String(!!rec.ticks[k]), "aria-label": "Tick step " + (k + 1) }, rec.ticks[k] ? "✓" : "");
+        tick.addEventListener("click", function () {
+          rec.ticks[k] = !rec.ticks[k]; save();
+          tick.setAttribute("aria-pressed", String(rec.ticks[k])); tick.textContent = rec.ticks[k] ? "✓" : "";
+          li.classList.toggle("ticked", rec.ticks[k]); sfx("pop");
+          finishBtn.disabled = !allTicked();
+        });
+        add(li, [tick, el("span", { class: "step-text" }, txt), sayBtn(txt)]);
+        ol.appendChild(li);
+      });
+      return ol;
+    }
+    finishBtn.disabled = !allTicked();
+    finishBtn.addEventListener("click", function () {
+      var first = !rec.done;
+      rec.done = true; rec.date = new Date().toISOString(); save();
+      sfx("win"); confetti(90);
+      setFb(fb, "good", (first ? "💼 Job done! " : "💼 Great work again! ") + "You worked like a real " + c.title + " in " + c.app + ".");
+      finishBtn.disabled = true;
+    });
+    mount(el("div", { class: "map-screen" }, topbar(), el("main", { class: "screen career" },
+      el("p", { class: "kicker" }, "💼 Career Mode · World " + w.num),
+      el("h1", null, el("span", { class: "emoji" }, c.icon), " " + c.title),
+      el("span", { class: "career-app" }, "💻 Real software: " + c.app),
+      el("div", { class: "task-head" }, el("p", { class: "big-text" }, c.brief), sayBtn(c.brief)),
+      el("p", { class: "tip" }, "Do this job for real in " + c.app + ". Tick each step when you've done it. Your ticks are saved, so you can finish it next lesson."),
+      list(steps, 0),
+      extra.length ? [el("h2", { class: "q-text" }, diff().icon + " " + diff().label + " extras"), list(extra, steps.length)] : null,
+      el("h2", { class: "q-text" }, "Last step"),
+      list(last, steps.length + extra.length),
+      el("div", { class: "row center" }, finishBtn, el("button", { class: "btn ghost", type: "button", onclick: goMap }, "Back to map 🗺️")),
+      fb,
+      footer())));
+  }
+
   /* ---------- Quiz core (used by watch, quiz, boss and the Start Line) ---------- */
+  function plainAns(t) {
+    return stripEmoji(String(t)).trim().toLowerCase().replace(/^(a|an|the)\s+/, "").replace(/\s+it$/, "").replace(/\s+/g, "");
+  }
+  function typeable(q) {
+    if (q.noType) return false;
+    var a = stripEmoji(q.a).trim();
+    return a.length > 0 && a.length <= 14 && a.split(/\s+/).length <= 2 && !/\.\w/.test(a) && !/^which (one|of these|is)\b/i.test(q.q);
+  }
+  function sameAnswer(typed, a) {
+    var x = plainAns(typed), y = plainAns(a);
+    if (x === y) return true;
+    if (/[=*\/+]/.test(y) && /\d/.test(y)) return false;
+    var ax = x.replace(/[^a-z0-9]/g, ""), ay = y.replace(/[^a-z0-9]/g, "");
+    return !!ax && (ax === ay || ax + "s" === ay || ax === ay + "s");
+  }
   function quizCore(root, qs, opts) {
     var i = 0;
     var dots = el("div", { class: "dots" });
@@ -1190,7 +1263,7 @@
     root.appendChild(card);
     show();
 
-    function show() {
+    function show(choice) {
       Array.prototype.forEach.call(dots.children, function (dt, k) { dt.className = "dot" + (k < i ? " on" : k === i ? " now" : ""); });
       var q = qs[i];
       card.innerHTML = "";
@@ -1199,6 +1272,45 @@
       var fb = feedbackEl();
       var wrap = el("div", { class: "options" + (options.length <= 2 ? " two" : "") });
       var finished = false;
+      if (!choice && !opts.baseline && !opts.review && S.difficulty === "elite" && typeable(q)) {
+        var tries = 0;
+        var inp = el("input", { class: "type-input type-answer", type: "text", maxlength: "24", autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": "Type your answer", placeholder: "Type your answer" });
+        var go = el("button", { class: "btn lime", type: "button" }, "Check ✅");
+        var check = function () {
+          if (finished) return;
+          var v = inp.value.trim();
+          if (!v) { inp.focus(); return; }
+          if (sameAnswer(v, q.a)) {
+            finished = true; inp.readOnly = true; go.disabled = true;
+            inp.classList.add("right"); sfx(opts.boss ? "hit" : "good");
+            setFb(fb, "good", (opts.boss ? "Hit! 💥 " : "") + "👑 From memory! " + praise());
+            if (opts.onRight) opts.onRight();
+            setTimeout(advance, 1100);
+            return;
+          }
+          tries++; sfx("soft"); recordWrong(q);
+          inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake");
+          if (tries >= 2) {
+            setFb(fb, "hint", "Close! Here are some answers to choose from.");
+            setTimeout(function () { if (qs[i] === q && !finished) show(true); }, 900);
+          } else {
+            var plainA = stripEmoji(q.a).trim();
+            setFb(fb, "hint", (opts.boss ? "Blocked! " : "Not quite. ") + (q.hint ? "Hint: " + q.hint : "") +
+              (plainA.length > 2 ? " It starts with " + plainA.charAt(0) + "." : ""));
+          }
+        };
+        go.addEventListener("click", check);
+        inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); check(); } });
+        card.appendChild(el("div", { class: "q-top" }, el("h2", { class: "q-text" }, q.q), sayBtn(q.q)));
+        if (q.pic) card.appendChild(el("div", { class: "q-pic emoji" }, q.pic));
+        card.appendChild(el("p", { class: "tip center" }, "👑 Elite: type the answer from memory."));
+        card.appendChild(inp);
+        card.appendChild(el("div", { class: "row center" }, go));
+        card.appendChild(fb);
+        if (S.autoRead) speak(q.q);
+        setTimeout(function () { if (!isTouch() && document.body.contains(inp)) inp.focus(); }, 60);
+        return;
+      }
       options.forEach(function (text) {
         var b = el("button", { class: "opt", type: "button" }, optionContent(text));
         b.addEventListener("click", function () {
@@ -1972,7 +2084,7 @@
     var cells = ms.grid.map(function (row) { return row.slice(); });
     var nRows = cells.length, nCols = cells[0].length;
     var money = ms.money || [], toolsWanted = ms.tools || [];
-    var hard = S.difficulty === "spicy";
+    var hard = hardMode();
     var ti = 0, active = null, solved = false, chartCol = null, lastShown = {};
     var used = {};
     function header(c) { return String(cells[0][c]); }
@@ -2355,7 +2467,7 @@
     function show() {
       var r = rounds[i];
       stage.innerHTML = "";
-      var hide = S.difficulty === "spicy";
+      var hide = hardMode();
       var letter = el("span", { class: "kbd letter" }, hide ? "?" : r.key.toUpperCase());
       var dots = el("div", { class: "dots" });
       rounds.forEach(function (_, k) { dots.appendChild(el("span", { class: "dot" + (k < i ? " on" : k === i ? " now" : "") })); });
@@ -2384,7 +2496,7 @@
   }
 
   function typingGame() {
-    var words = shuffle(C.typingWords[S.difficulty] || C.typingWords.normal);
+    var words = shuffle(C.typingWords[S.difficulty] || (hardMode() ? C.typingWords.spicy : C.typingWords.normal));
     var wi = 0, score = 0, left = 30, started = false, over = false, timer = null;
     var wordEl = el("div", { class: "type-word mono", "aria-live": "polite" });
     var input = el("input", { class: "type-input", type: "text", autocomplete: "off", spellcheck: "false", "aria-label": "Type the word" });
@@ -2443,7 +2555,7 @@
 
   function targetGame() {
     var total = 10, hits = 0, t0 = 0;
-    var size = S.difficulty === "chilled" ? 92 : S.difficulty === "spicy" ? 54 : 72;
+    var size = S.difficulty === "chilled" ? 92 : S.difficulty === "elite" ? 46 : S.difficulty === "spicy" ? 54 : 72;
     var arena = el("div", { class: "arena big" });
     var info = el("div", { class: "type-info" }, "Hits: 0 / " + total);
     var result = el("div", null);
@@ -2493,7 +2605,7 @@
   }
 
   function wordGame() {
-    var lens = S.difficulty === "chilled" ? [3, 4] : S.difficulty === "spicy" ? [5] : [4, 5];
+    var lens = S.difficulty === "chilled" ? [3, 4] : hardMode() ? [5] : [4, 5];
     var pool = shuffle((C.wordUp || []).filter(function (x) { return lens.indexOf(x.w.length) >= 0; }));
     if (!pool.length) pool = shuffle(C.wordUp || []);
     var MAXG = 6, idx = 0, streak = 0, cur = null;
@@ -2528,7 +2640,7 @@
       el("p", { class: "lead wu-lead" }, "Read the clue and work out the IT word. You get 6 goes."),
       el("div", { class: "task-head wu-head" }, clue, sayBtn(function () { return cur ? cur.def : ""; })),
       starts, board, fb, after, kb,
-      el("div", { class: "row center" }, S.difficulty === "spicy" ? null : hintBtn),
+      el("div", { class: "row center" }, hardMode() ? null : hintBtn),
       el("p", { class: "wu-legend" }, "🟩 right letter, right place · 🟨 in the word, wrong place · ⬛ not in the word"),
       info), footer())));
     function onKey(e) {

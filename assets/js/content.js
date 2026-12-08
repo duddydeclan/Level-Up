@@ -1,7 +1,9 @@
 /* Level Up content. © 2026 Declan Duddy. All rights reserved.
    Everything pupils see lives in this file, so new worlds are added here, not in the engine.
    Quiz format: { q, pic, a: right answer, w: [wrong answers, easiest first], hint, spicy }
-   Chilled shows 2 options, normal 3, spicy 4. Questions marked spicy only appear on spicy. */
+   Internal keys: chilled = Amateur, normal = Pro, spicy = Expert, elite = Elite.
+   Amateur shows 2 options, Pro 3, Expert and Elite 4. Questions marked spicy appear on Expert and Elite.
+   Elite also asks for short answers to be typed from memory. */
 
 window.LU_CONTENT = {
   version: 1,
@@ -26,9 +28,10 @@ window.LU_CONTENT = {
   ],
 
   difficulties: {
-    chilled: { label: "Chilled", icon: "🧊", blurb: "Fewer choices and more help." },
-    normal: { label: "Normal", icon: "🙂", blurb: "The standard game." },
-    spicy: { label: "Spicy", icon: "🌶️", blurb: "More choices, harder questions, less help." }
+    chilled: { label: "Amateur", icon: "👟", blurb: "Two answers to choose from, with extra help." },
+    normal: { label: "Pro", icon: "⚽", blurb: "Three answers to choose from. The standard game." },
+    spicy: { label: "Expert", icon: "🔥", blurb: "Four answers, Level 1 stretch questions and less help." },
+    elite: { label: "Elite", icon: "👑", blurb: "Type some answers from memory, with every stretch question and task." }
   },
 
   codePictures: ["🚀", "⭐", "🍕", "⚽", "🐶", "🎮", "🌈", "🍩", "🎧"],
@@ -68,7 +71,8 @@ window.LU_CONTENT = {
   typingWords: {
     chilled: ["cat", "dog", "sun", "map", "red", "cup", "box", "hat", "pen", "run", "fun", "bus", "car", "web", "app", "win", "key", "top"],
     normal: ["game", "ball", "phone", "music", "mouse", "click", "save", "file", "goal", "team", "pizza", "level", "screen", "laptop", "folder", "share"],
-    spicy: ["keyboard", "password", "printer", "monitor", "website", "download", "spreadsheet", "presentation", "browser", "shortcut", "storage", "processor"]
+    spicy: ["keyboard", "password", "printer", "monitor", "website", "download", "spreadsheet", "presentation", "browser", "shortcut", "storage", "processor"],
+    elite: ["cybersecurity", "encryption", "algorithm", "hyperlink", "bluetooth", "firewall", "screenshot", "notification", "attachment", "artificial", "touchscreen", "broadband"]
   },
 
   /* Word Up warm-up: guess the IT word from its meaning. The first letter is given. 3 to 5 letters.
@@ -147,6 +151,30 @@ window.LU_CONTENT = {
       ocn: "IT User Fundamentals",
       code: ["🚀", "🐶", "🌈"],
       intro: "Get to know the machine: its parts, your files and the shortcuts that make you fast.",
+      career: {
+        title: "IT Technician", icon: "🛠️", app: "Microsoft Word", e: ["Express", "Exhibit"],
+        brief: "New pupils keep asking how the laptops work. Make them a one page help sheet.",
+        steps: [
+          "Open Word and start a blank document.",
+          "Type the title My Laptop Help Sheet. Make it big and bold.",
+          "Take a screenshot of your desktop with Windows key + Shift + S, then paste it in with Ctrl + V.",
+          "List 3 input devices and 3 output devices on your laptop.",
+          "Add your 3 favourite shortcuts, like Ctrl + S to save.",
+          "Save it as Help sheet in your Level Up folder."
+        ],
+        stepsTouch: [
+          "Open the Word app and start a blank document.",
+          "Type the title My Device Help Sheet. Make it big and bold.",
+          "Take a screenshot of your home screen and add it as a picture.",
+          "List 3 ways to put information in and 3 ways to get it out.",
+          "Add 3 tips for keeping your device working well.",
+          "Save it as Help sheet."
+        ],
+        stretch: [
+          "Put your input and output devices in a table with two columns.",
+          "Add a page border, then run the spell checker."
+        ]
+      },
       levels: [
         {
           id: "w1l1", title: "Meet the machine", icon: "🖥️",
@@ -365,6 +393,32 @@ window.LU_CONTENT = {
       id: "w2", num: 2, name: "Safe Online", icon: "🛡️", colour: "#7CFF6B", status: "open",
       ocn: "Being Safe and Responsible Online", code: ["⚽", "🍩", "⭐"],
       intro: "Passwords, group chats, fake news and scams. Stay safe and smart online.",
+      career: {
+        title: "Online Safety Officer", icon: "🛡️", app: "Microsoft PowerPoint", e: ["Express", "Exchange", "Exhibit"],
+        brief: "A P7 class starts secondary school soon. Make 3 slides that teach them how to stay safe online.",
+        steps: [
+          "Open PowerPoint and pick a design.",
+          "Slide 1: a title, like Staying Safe Online, and your first name only.",
+          "Slide 2: 3 tips for a strong password.",
+          "Slide 3: what to do if something online upsets you.",
+          "Add a picture or an icon to each slide. Try Insert, then Icons.",
+          "Add a transition between the slides.",
+          "Save it as Safe Online in your Level Up folder."
+        ],
+        stepsTouch: [
+          "Open the PowerPoint app and pick a design.",
+          "Slide 1: a title, like Staying Safe Online, and your first name only.",
+          "Slide 2: 3 tips for a strong password.",
+          "Slide 3: what to do if something online upsets you.",
+          "Add a picture or an icon to each slide.",
+          "Add a transition between the slides.",
+          "Save it as Safe Online."
+        ],
+        stretch: [
+          "Add slide 4: 3 red flags that show a message could be a scam.",
+          "Present your slides to your teacher or a friend."
+        ]
+      },
       levels: [
         {
           id: "w2l1", title: "Lock it down", icon: "🔐",
@@ -597,6 +651,30 @@ window.LU_CONTENT = {
       id: "w3", num: 3, name: "Create", icon: "🎨", colour: "#FFD23F", status: "open",
       ocn: "Imaging Software Tools", code: ["🎮", "🚀", "🎧"],
       intro: "Edit photos, make a poster and a 15 second video.",
+      career: {
+        title: "Graphic Designer", icon: "🎨", app: "Adobe Express", e: ["Express", "Evaluate", "Exhibit"],
+        brief: "A youth club wants a poster for its games night. Design it in Adobe Express.",
+        steps: [
+          "Open Adobe Express and search the templates for games night or event poster.",
+          "Pick a template and change the headline.",
+          "Add where and when.",
+          "Check the colours make the text easy to read.",
+          "Swap in a picture from the free photos or icons.",
+          "Download it as a PNG and save it in your Level Up folder."
+        ],
+        stepsTouch: [
+          "Open the Adobe Express app and search the templates for games night or event poster.",
+          "Pick a template and change the headline.",
+          "Add where and when.",
+          "Check the colours make the text easy to read.",
+          "Swap in a picture from the free photos or icons.",
+          "Download it as a PNG and save it to your device."
+        ],
+        stretch: [
+          "Use Remove background on a photo.",
+          "Animate the headline and download it as a video (MP4)."
+        ]
+      },
       levels: [
         {
           id: "w3l1", title: "Photo fixer", icon: "📸",
@@ -859,6 +937,30 @@ window.LU_CONTENT = {
       id: "w4", num: 4, name: "Numbers", icon: "📊", colour: "#FF9F43", status: "open",
       ocn: "Spreadsheet Software", code: ["🌈", "🍕", "🐶"],
       intro: "League tables, budgets and your first formulas.",
+      career: {
+        title: "Event Planner", icon: "📋", app: "Microsoft Excel", e: ["Explore", "Express", "Exhibit"],
+        brief: "Your class has £100 for an end of term trip. Plan the budget in Excel.",
+        steps: [
+          "Open Excel and start a blank workbook.",
+          "In A1 type Item. In B1 type Cost.",
+          "List 5 things you need in column A and their costs in column B.",
+          "In A7 type Total. In B7 type =SUM(B2:B6) and press Enter.",
+          "Change one cost and watch the total change.",
+          "Save it as Trip budget in your Level Up folder."
+        ],
+        stepsTouch: [
+          "Open the Excel app and start a blank workbook.",
+          "In A1 type Item. In B1 type Cost.",
+          "List 5 things you need in column A and their costs in column B.",
+          "In A7 type Total. In B7 type =SUM(B2:B6).",
+          "Change one cost and watch the total change.",
+          "Save it as Trip budget."
+        ],
+        stretch: [
+          "In A8 type Budget and in B8 type 100. In B9 work out what's left with =B8-B7.",
+          "Select your items and costs, then add a bar chart with Insert, then Chart."
+        ]
+      },
       levels: [
         {
           id: "w4l1", title: "Cell spotter", icon: "🔢",

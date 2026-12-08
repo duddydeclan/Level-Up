@@ -352,7 +352,7 @@ h2{font-weight:900;line-height:1.2}
 .sum-n{font-size:34px;font-weight:900;font-family:var(--font),var(--emoji)}
 .sum-list{margin:10px 0 4px;padding-left:20px;font-size:16px}
 .summary-card .small{color:#4b4390;margin:4px 0}
-.diff-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0 6px}
+.diff-picker{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:8px 0 6px}
 .diff{background:var(--card2);border:3px solid var(--edge);border-radius:18px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
 .diff .emoji{font-size:34px}
 .diff.picked{border-color:var(--lime);background:#24305a}
@@ -616,3 +616,11 @@ h2{font-weight:900;line-height:1.2}
   .sh-input{font-size:16px}
   .sh-bar-row{grid-template-columns:minmax(80px,120px) 1fr 44px}
 }
+
+/* ---------- Career Mode and Elite typed answers ---------- */
+.career-btn{color:var(--lime)}
+.career-btn.locked{opacity:.65}
+.career-app{display:inline-block;background:var(--card2);border:2px solid var(--edge);border-radius:999px;padding:6px 14px;font-weight:800;margin:0 0 14px;font-size:17px}
+.screen.career .steps{margin-bottom:14px}
+.type-input.type-answer{font-size:28px;max-width:440px}
+.type-input.right{border-color:var(--lime);box-shadow:0 0 0 4px rgba(124,255,107,.3)}

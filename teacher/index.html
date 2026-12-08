@@ -54,7 +54,7 @@
 <main class="wrap">
   <nav class="noprint">
     <a href="#lesson">Running a lesson</a><a href="#codes">Picture codes and PIN</a><a href="#levels">Difficulty</a>
-    <a href="#map">Journey and CCEA mapping</a><a href="#scripts">Voiceover scripts</a><a href="#phones">Phones and tablets</a><a href="#privacy">Privacy</a>
+    <a href="#map">Journey and CCEA mapping</a><a href="#career">Career Mode</a><a href="#scripts">Voiceover scripts</a><a href="#phones">Phones and tablets</a><a href="#privacy">Privacy</a>
     <a href="../">Open Level Up</a><a href="../test/">Laptop check</a>
   </nav>
 
@@ -94,15 +94,20 @@
   <p>The Start Line takes about 10 minutes: 5 skills tasks (mouse, drag, typing, double-click, scrolling), 8 knowledge questions with no feedback, then 4 confidence questions and "what puts you off computers?". Pupils never see a percentage. They see a starting difficulty, which they can change at any time.</p>
   <table>
     <tr><th>Start Line total (out of 13)</th><th>Starting difficulty</th><th>What changes</th></tr>
-    <tr><td>0 to 5</td><td>🧊 Chilled</td><td>2 answer choices, hints read aloud, fewer cards to sort, Ctrl keys shown</td></tr>
-    <tr><td>6 to 10</td><td>🙂 Normal</td><td>3 answer choices, standard number of cards</td></tr>
-    <tr><td>11 to 13</td><td>🌶️ Spicy</td><td>4 answer choices, extra questions, every card, Ctrl letters hidden until asked</td></tr>
+    <tr><td>0 to 5</td><td>👟 Amateur</td><td>2 answer choices, hints read aloud, fewer cards to sort, Ctrl keys shown</td></tr>
+    <tr><td>6 to 10</td><td>⚽ Pro</td><td>3 answer choices, standard number of cards</td></tr>
+    <tr><td>11 to 13</td><td>🔥 Expert</td><td>4 answer choices, Level 1 stretch questions, every card, Ctrl letters hidden until asked, spreadsheet jobs without the formula given, 2 extra Career Mode steps</td></tr>
+    <tr><td>Pupil or teacher choice</td><td>👑 Elite</td><td>Everything in Expert, plus every question in every quiz and boss, and short answers typed from memory. Two wrong tries and the answer choices appear, so nobody gets stuck.</td></tr>
   </table>
   <p>A skill point is awarded for finishing each task within a time limit (15 to 30 seconds). The summary card on the results screen is for you: copy it into the class tracker.</p>
 
   <h2 id="map">Journey and CCEA mapping</h2>
   <p>Each mission is tagged with the CCEA Using ICT "E" it gives evidence for. Badges are named after units of the OCN NI Level 1 Award in Information Technology Applications.</p>
   <div id="journey"></div>
+
+  <h2 id="career">Career Mode: a real job in real software</h2>
+  <p>Each world has a Career Mode job done in real software: Word, PowerPoint, Adobe Express and Excel. It opens when the pupil beats that world's boss, or straight away on a laptop where you've unlocked every level. Pupils tick each step and their ticks are saved, so a job can run over two lessons. The last step is always showing you the work, so mark it in the tracker when you've seen it. Expert and Elite pupils get 2 extra steps.</p>
+  <div id="career-list"></div>
 
   <h2 id="scripts">Voiceover scripts</h2>
   <p>Record each script on your phone in a quiet room. Read each card, then leave a 2 second pause. Save one recording per mission with the file name shown, then send them over to be turned into clips.</p>
@@ -127,7 +132,7 @@
 </main>
 <footer>Level Up © 2026 Declan Duddy. All rights reserved.</footer>
 
-<script src="../assets/js/content.js?v=7"></script>
+<script src="../assets/js/content.js?v=8"></script>
 <script>
 (function () {
   var C = window.LU_CONTENT;
@@ -161,7 +166,19 @@
           "<td>" + (m.e || []).map(function (e) { return "<span class='tag'>" + e + "</span>"; }).join("") + "</td></tr>";
       });
     });
+    if (w.career) rows += "<tr><td><strong>💼 Career Mode</strong></td><td>" + esc(w.career.title) + "</td><td>Real software: " + esc(w.career.app) + "</td><td>" +
+      (w.career.e || []).map(function (e) { return "<span class='tag'>" + e + "</span>"; }).join("") + "</td></tr>";
     j.insertAdjacentHTML("beforeend", h + rows + "</table>");
+  });
+
+  // Career Mode jobs
+  var cl = document.getElementById("career-list");
+  C.worlds.forEach(function (w) {
+    var c = w.career;
+    if (!c) return;
+    cl.insertAdjacentHTML("beforeend", "<h3><span class='emoji'>" + c.icon + "</span> World " + w.num + ": " + esc(c.title) + " <span class='tag'>" + esc(c.app) + "</span></h3>" +
+      "<p>" + esc(c.brief) + "</p><ol>" + c.steps.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "<li>Show your teacher what you made.</li></ol>" +
+      (c.stretch ? "<p><strong>Expert and Elite extras:</strong> " + c.stretch.map(esc).join(" ") + "</p>" : ""));
   });
 
   // Voiceover scripts
