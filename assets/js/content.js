@@ -6,6 +6,10 @@
 window.LU_CONTENT = {
   version: 1,
 
+  /* Levels unlock in order. A level is cleared, and the next one opens, after this many missions.
+     Change to 3 to make pupils finish every mission before moving on. */
+  rules: { missionsToClear: 2 },
+
   characters: [
     { id: "robot", emoji: "🤖", name: "Robo" },
     { id: "fox", emoji: "🦊", name: "Fox" },

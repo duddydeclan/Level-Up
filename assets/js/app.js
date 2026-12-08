@@ -17,7 +17,7 @@
     return {
       v: 1, character: null, difficulty: "normal", sound: true, autoRead: false,
       startLine: null, levels: {}, bosses: {}, unlockedWorld: 0, ks4: false,
-      teacherOpen: false, best: { typing: 0, targets: 0 }
+      teacherOpen: false, skipped: {}, best: { typing: 0, targets: 0 }
     };
   }
   function loadState() {
@@ -230,9 +230,33 @@
     if (!d || lv.boss) return 0;
     return lv.missions.filter(function (m) { return d.missions[m.id]; }).length;
   }
+  function needToClear(lv) {
+    var n = (C.rules && C.rules.missionsToClear) || 2;
+    return Math.min(n, lv.missions.length);
+  }
   function isCleared(lv) {
     if (lv.boss) return false;
-    return starsFor(lv) >= 2;
+    return starsFor(lv) >= needToClear(lv);
+  }
+  // A level counts as passed if it was cleared, the boss was beaten, or the teacher moved the pupil past it
+  function passed(w, lv) {
+    if (S.skipped && S.skipped[lv.id]) return true;
+    return lv.boss ? !!S.bosses[w.id] : isCleared(lv);
+  }
+  // Levels open one at a time: the previous level has to be passed first
+  function levelOpen(w, idx) {
+    if (!worldOpen(w) || w.status !== "open") return false;
+    if (S.teacherOpen || idx === 0) return true;
+    return passed(w, w.levels[idx - 1]);
+  }
+  function moveTo(w, idx) {
+    if (!S.skipped) S.skipped = {};
+    C.worlds.forEach(function (ww) {
+      if (ww.num < w.num) ww.levels.forEach(function (l) { if (!passed(ww, l)) S.skipped[l.id] = true; });
+    });
+    for (var k = 0; k < idx; k++) { if (!passed(w, w.levels[k])) S.skipped[w.levels[k].id] = true; }
+    S.unlockedWorld = Math.max(S.unlockedWorld || 0, w.num);
+    if (!startDone()) S.startLine = { done: true, skipped: true, date: new Date().toISOString() };
   }
   function totalStars() {
     var t = 0;
@@ -246,10 +270,6 @@
   }
   function totalBadges() { return Object.keys(S.bosses).filter(function (k) { return S.bosses[k]; }).length; }
   function worldOpen(w) { return (S.unlockedWorld || 0) >= w.num; }
-  function bossOpen(w) {
-    if (S.teacherOpen) return true;
-    return w.levels.filter(function (l) { return !l.boss && isCleared(l); }).length >= 2;
-  }
   function startDone() { return !!(S.startLine && S.startLine.done); }
   function nextUp() {
     if (!startDone()) return { kind: "start" };
@@ -257,11 +277,8 @@
       var w = C.worlds[i];
       if (!worldOpen(w) || w.status !== "open") break;
       for (var j = 0; j < w.levels.length; j++) {
-        var lv = w.levels[j];
-        if (!lv.boss && !isCleared(lv)) return { kind: "level", w: w, lv: lv };
+        if (!passed(w, w.levels[j])) return { kind: "level", w: w, lv: w.levels[j] };
       }
-      var boss = w.levels.filter(function (l) { return l.boss; })[0];
-      if (boss && !S.bosses[w.id]) return { kind: "level", w: w, lv: boss };
     }
     return null;
   }
@@ -641,8 +658,9 @@
 
       w.levels.forEach(function (lv, idx) {
         var x = XS[idx % 4];
-        var cleared = isCleared(lv) || (lv.boss && S.bosses[w.id]);
-        var locked = !open || (lv.boss && !bossOpen(w));
+        var cleared = passed(w, lv);
+        var locked = !levelOpen(w, idx);
+        var prev = idx > 0 ? w.levels[idx - 1] : null;
         var isNext = nu && nu.kind === "level" && nu.lv === lv;
         var cls = "node" + (lv.boss ? " boss" : "") + (locked ? " locked" : cleared ? " done" : "") + (isNext ? " current" : "");
         var d = S.levels[lv.id];
@@ -653,7 +671,7 @@
               "aria-label": lv.title + (locked ? " (locked)" : ""),
               onclick: function () {
                 if (!open) { toast(w.num === 1 ? "Finish the Start Line to open World 1." : "This world isn't open yet."); return; }
-                if (lv.boss && !bossOpen(w)) { toast("Clear 2 levels in this world to unlock the boss."); return; }
+                if (locked) { toast("🔒 Finish " + prev.title + " first to open " + (lv.boss ? "the boss." : "this level.")); return; }
                 openLevel(w, lv);
               }
             }, el("span", { class: "emoji" }, locked ? "🔒" : lv.icon),
@@ -661,7 +679,7 @@
             el("div", { class: "node-label" }, lv.title),
             lv.boss ? el("div", { class: "node-sub" }, S.bosses[w.id] ? "🏆 Beaten" : "Boss") : starRow(starsFor(lv), lv.missions.length)));
         if (lv.side) {
-          var sideOpen = open && isCleared(lv);
+          var sideOpen = open && passed(w, lv);
           var sx = x + 1.45;
           row.appendChild(el("div", { class: "side-wrap", style: "--x:" + sx },
             el("button", {
@@ -762,12 +780,12 @@
         el("span", { class: "mstate" }, done ? "Done ✓" : "Go ▶")));
     });
     if (lv.side) {
-      var sideOpen = isCleared(lv);
+      var sideOpen = passed(w, lv);
       list.appendChild(el("button", {
         class: "mission-btn side" + (d.side ? " done" : "") + (sideOpen ? "" : " locked"), type: "button",
         "aria-disabled": String(!sideOpen),
         onclick: function () {
-          if (!sideOpen) { toast("Finish 2 missions to open the side quest."); return; }
+          if (!sideOpen) { toast("Finish " + needToClear(lv) + " missions to open the side quest."); return; }
           m.close(); runMission(w, lv, lv.side, true);
         }
       }, el("span", { class: "mnum" }, "💎"),
@@ -779,7 +797,9 @@
         el("span", { class: "level-icon emoji" }, lv.icon),
         el("div", null, el("p", { class: "kicker" }, "World " + w.num + ": " + w.name), el("h2", null, lv.title))),
       starRow(starsFor(lv), lv.missions.length),
-      el("p", { class: "small" }, "Finish 2 missions to clear the level. All 3 gets you ⭐⭐⭐."),
+      el("p", { class: "small" }, needToClear(lv) < lv.missions.length
+        ? "Finish " + needToClear(lv) + " missions to clear this level and unlock the next one. All " + lv.missions.length + " gets you ⭐⭐⭐."
+        : "Finish all " + lv.missions.length + " missions to clear this level and unlock the next one."),
       list,
       el("div", { class: "row end" }, el("button", { class: "btn ghost", type: "button", onclick: function () { m.close(); } }, "Back to map"))));
   }
@@ -826,15 +846,29 @@
     sfx("win");
     var nextM = lv.missions.filter(function (x) { return !d.missions[x.id]; })[0];
     var justCleared = !isSide && !wasCleared && nowCleared;
+    var nextLv = w.levels[w.levels.indexOf(lv) + 1] || null;
+    var nextIdx = w.levels.indexOf(lv) + 1;
+    var unlockedNow = justCleared && nextLv && levelOpen(w, nextIdx);
+    var buttons;
+    if (unlockedNow) {
+      buttons = [
+        el("button", { class: "btn big lime", type: "button", onclick: function () { if (nextLv.boss) { goMap(); bossIntro(w, nextLv); } else { goMap(); openLevel(w, nextLv); } } }, (nextLv.boss ? "Face the boss ⚔️" : "Next level ▶")),
+        nextM ? el("button", { class: "btn ghost", type: "button", onclick: function () { runMission(w, lv, nextM, false); } }, "Mission " + (lv.missions.indexOf(nextM) + 1) + " for ⭐⭐⭐") : null,
+        el("button", { class: "btn ghost", type: "button", onclick: goMap }, "Back to map 🗺️")];
+    } else {
+      buttons = [
+        nextM && !isSide ? el("button", { class: "btn big lime", type: "button", onclick: function () { runMission(w, lv, nextM, false); } }, "Next mission ▶") : null,
+        el("button", { class: "btn " + (nextM && !isSide ? "ghost" : "big lime"), type: "button", onclick: goMap }, "Back to map 🗺️")];
+    }
     mount(el("main", { class: "celebrate" },
       el("div", { class: "big-emoji pop emoji" }, isSide ? "💎" : "⭐"),
       el("h1", null, isSide ? "Side quest complete!" : "Mission complete!"),
       el("p", { class: "lead" }, isSide ? (first ? "You earned a gem for extra work." : "You did it again.") : (first ? "+1 star" : "You did it again. Nice.")),
       isSide ? null : starRow(starsFor(lv), lv.missions.length),
-      justCleared ? el("div", { class: "banner good" }, "🎉 Level cleared!" + (lv.side ? " The side quest is open." : "")) : null,
-      el("div", { class: "row center" },
-        nextM && !isSide ? el("button", { class: "btn big lime", type: "button", onclick: function () { runMission(w, lv, nextM, false); } }, "Next mission ▶") : null,
-        el("button", { class: "btn " + (nextM && !isSide ? "ghost" : "big lime"), type: "button", onclick: goMap }, "Back to map 🗺️")),
+      justCleared ? el("div", { class: "banner good" }, "🎉 Level cleared!" +
+        (unlockedNow ? " 🔓 " + (nextLv.boss ? "The boss is now open." : nextLv.title + " is now open.") : "") +
+        (lv.side ? " The side quest is open too." : "")) : null,
+      el("div", { class: "row center" }, buttons),
       footer()));
     confetti(45);
     var token = app.firstChild;
@@ -1456,8 +1490,7 @@
       var code = picked.join("");
       var w = C.worlds.filter(function (x) { return x.code.join("") === code; })[0];
       if (w) {
-        S.unlockedWorld = Math.max(S.unlockedWorld || 0, w.num);
-        if (!startDone()) S.startLine = { done: true, skipped: true, date: new Date().toISOString() };
+        moveTo(w, 0);
         save(); sfx("win");
         setFb(fb, "good", "Welcome back! World " + w.num + " is unlocked.");
         setTimeout(function () { if (S.character) goMap(); else chooseCharacter(false); }, 1100);
@@ -1503,7 +1536,22 @@
     function act(label, fn) {
       return el("button", { class: "btn small", type: "button", onclick: function () { fn(); save(); toast(label + " ✓"); } }, label);
     }
-    var worldBtns = C.worlds.map(function (w) { return act("Open World " + w.num, function () { S.unlockedWorld = Math.max(S.unlockedWorld || 0, w.num); if (!startDone()) S.startLine = { done: true, skipped: true, date: new Date().toISOString() }; }); });
+    var moveBtns = [];
+    C.worlds.forEach(function (w) {
+      if (!w.levels.length) {
+        moveBtns.push(act("Open World " + w.num, function () { moveTo(w, 0); }));
+        return;
+      }
+      w.levels.forEach(function (lv, idx) {
+        moveBtns.push(act("W" + w.num + " · " + lv.title, function () { moveTo(w, idx); }));
+      });
+    });
+    var lockBtn = el("button", { class: "btn small", type: "button" }, S.teacherOpen ? "Lock levels in order again" : "Unlock every level");
+    lockBtn.addEventListener("click", function () {
+      S.teacherOpen = !S.teacherOpen; save();
+      lockBtn.textContent = S.teacherOpen ? "Lock levels in order again" : "Unlock every level";
+      toast(S.teacherOpen ? "Every level is open on this laptop" : "Levels unlock in order again");
+    });
     var resetBtn = el("button", { class: "btn small pink", type: "button" }, "Reset this laptop");
     resetBtn.addEventListener("click", function () {
       if (!confirmReset) { confirmReset = true; resetBtn.textContent = "Tap again to wipe everything"; return; }
@@ -1512,11 +1560,12 @@
     });
     m = modal(el("div", null,
       el("h2", null, "🧑‍🏫 Teacher menu"),
-      el("p", { class: "set-label" }, "Open worlds (also skips the Start Line)"),
-      el("div", { class: "row wrap" }, worldBtns),
-      el("p", { class: "set-label" }, "Levels"),
+      el("p", { class: "set-label" }, "Move this pupil to a level"),
+      el("p", { class: "small" }, "For a new laptop, a late starter or missed lessons. Earlier levels count as passed, with no stars."),
+      el("div", { class: "row wrap" }, moveBtns),
+      el("p", { class: "set-label" }, "Locks"),
       el("div", { class: "row wrap" },
-        act(S.teacherOpen ? "Bosses already open" : "Open every boss now", function () { S.teacherOpen = true; }),
+        lockBtn,
         act("Open the KS4 secret world", function () { S.ks4 = true; })),
       el("p", { class: "set-label" }, "Start Line"),
       el("div", { class: "row wrap" },
