@@ -17,7 +17,7 @@
     return {
       v: 1, character: null, difficulty: "normal", sound: true, autoRead: false,
       startLine: null, levels: {}, bosses: {}, unlockedWorld: 0, ks4: false,
-      teacherOpen: false, skipped: {}, best: { typing: 0, targets: 0 }
+      teacherOpen: false, skipped: {}, mistakes: {}, reviewDone: {}, certs: {}, best: { typing: 0, targets: 0, words: 0 }
     };
   }
   function loadState() {
@@ -27,7 +27,8 @@
       if (raw) {
         var saved = JSON.parse(raw);
         for (var k in saved) s[k] = saved[k];
-        s.best = Object.assign({ typing: 0, targets: 0 }, saved.best || {});
+        s.best = Object.assign({ typing: 0, targets: 0, words: 0 }, saved.best || {});
+        ["mistakes", "reviewDone", "certs", "skipped"].forEach(function (k) { if (!s[k] || typeof s[k] !== "object") s[k] = {}; });
       }
       localStorage.setItem("levelup-probe", "1");
       localStorage.removeItem("levelup-probe");
@@ -284,6 +285,7 @@
       for (var j = 0; j < w.levels.length; j++) {
         if (!passed(w, w.levels[j])) return { kind: "level", w: w, lv: w.levels[j] };
       }
+      if (S.bosses[w.id] && !S.reviewDone[w.id]) return { kind: "review", w: w };
     }
     return null;
   }
@@ -519,7 +521,7 @@
   function slKnowledge(R, next) {
     var root = el("div", null);
     mount(slFrame(2, "Tell me", [el("p", { class: "lead" }, "Tap the answer you think is right. If you're not sure, have a guess."), root]));
-    quizCore(root, C.startLine.knowledge, {
+    quizCore(root, shuffle(C.startLine.knowledge), {
       baseline: true,
       record: function (ok) { if (ok) R.knowledge++; },
       onDone: next
@@ -651,7 +653,8 @@
 
     C.worlds.forEach(function (w) {
       var open = worldOpen(w) && w.status === "open";
-      var status = !w.levels.length || w.status !== "open" ? "🔒 Opens soon" : open ? (S.bosses[w.id] ? "🏆 Badge earned" : "Open") : "🔒 Beat the World " + (w.num - 1) + " boss to open";
+      var complete = S.bosses[w.id] && S.reviewDone[w.id];
+      var status = !w.levels.length || w.status !== "open" ? "🔒 Opens soon" : open ? (complete ? "🏆 Badge earned" : S.bosses[w.id] ? "🛠️ Fix-it round to go" : "Open") : "🔒 Finish World " + (w.num - 1) + " to open";
       if (w.num === 1 && !open && w.status === "open") status = "🔒 Finish the Start Line to open";
       mapEl.appendChild(el("section", { class: "world-banner" + (open ? "" : " locked"), style: "--wc:" + w.colour },
         el("span", { class: "world-icon emoji" }, w.icon),
@@ -661,7 +664,8 @@
           el("p", { class: "world-intro" }, w.intro)),
         el("div", { class: "world-side" },
           el("span", { class: "badge-name" }, "🏅 " + w.ocn),
-          el("span", { class: "world-status" }, status))));
+          el("span", { class: "world-status" }, status),
+          complete ? el("button", { class: "cert-btn", type: "button", onclick: function () { certificateScreen(w); } }, "📜 Certificate" + (S.certs[w.id] ? " ✓" : "")) : null)));
 
       if (!w.levels.length) {
         for (var k = 0; k < 4; k++) {
@@ -677,7 +681,7 @@
         var cleared = passed(w, lv);
         var locked = !levelOpen(w, idx);
         var prev = idx > 0 ? w.levels[idx - 1] : null;
-        var isNext = nu && nu.kind === "level" && nu.lv === lv;
+        var isNext = nu && ((nu.kind === "level" && nu.lv === lv) || (nu.kind === "review" && nu.w === w && lv.boss));
         var cls = "node" + (lv.boss ? " boss" : "") + (locked ? " locked" : cleared ? " done" : "") + (isNext ? " current" : "");
         var d = S.levels[lv.id];
         var row = el("div", { class: "node-row" },
@@ -693,7 +697,7 @@
             }, el("span", { class: "emoji" }, locked ? "🔒" : lv.icon),
               isNext ? el("span", { class: "me emoji" }, character().emoji) : null),
             el("div", { class: "node-label" }, lv.title),
-            lv.boss ? el("div", { class: "node-sub" }, S.bosses[w.id] ? "🏆 Beaten" : "Boss") : starRow(starsFor(lv), lv.missions.length)));
+            lv.boss ? el("div", { class: "node-sub" }, S.bosses[w.id] ? (S.reviewDone[w.id] ? "🏆 Beaten" : "🛠️ Fix-it round") : "Boss") : starRow(starsFor(lv), lv.missions.length)));
         if (lv.side) {
           var sideOpen = open && passed(w, lv);
           var sx = x + 1.45;
@@ -732,10 +736,10 @@
       el("span", { class: "hero-char emoji" }, character().emoji),
       el("div", { class: "hero-text" },
         el("p", { class: "kicker" }, "Next up"),
-        el("h1", null, nu ? (nu.kind === "start" ? "The Start Line" : nu.lv.title) : "You're all caught up! 🎉")),
+        el("h1", null, nu ? (nu.kind === "start" ? "The Start Line" : nu.kind === "review" ? "Fix-it round 🛠️" : nu.lv.title) : "You're all caught up! 🎉")),
       nu ? el("button", {
         class: "btn big lime", type: "button",
-        onclick: function () { if (nu.kind === "start") startLineIntro(); else openLevel(nu.w, nu.lv); }
+        onclick: function () { if (nu.kind === "start") startLineIntro(); else if (nu.kind === "review") runReview(nu.w); else openLevel(nu.w, nu.lv); }
       }, "Play ▶") : el("button", { class: "btn big", type: "button", onclick: warmupMenu }, "Warm-ups 🏃"));
 
     mount(el("div", { class: "map-screen" }, topbar(), el("main", { class: "map-main" }, hero, mapEl, footer())));
@@ -827,13 +831,16 @@
   }
 
   function bossIntro(w, lv) {
+    if (S.bosses[w.id] && !S.reviewDone[w.id]) { runReview(w); return; }
+    var complete = S.bosses[w.id] && S.reviewDone[w.id];
     var m = modal(el("div", { class: "center" },
       el("div", { class: "boss-sprite emoji" }, lv.icon),
-      el("h2", null, "Boss battle: " + (lv.bossName || lv.title)),
+      el("h2", null, (complete ? "Rematch: " : "Boss battle: ") + (lv.bossName || lv.title)),
       el("p", null, "Every right answer knocks off some of its energy. Wrong answers just get blocked, so keep trying."),
-      el("p", { class: "small" }, "Beat it to earn the badge: 🏅 " + w.ocn),
+      el("p", { class: "small" }, complete ? "You've already earned the badge: 🏅 " + w.ocn : "Beat it to earn the badge: 🏅 " + w.ocn),
       el("div", { class: "row center" },
         el("button", { class: "btn ghost", type: "button", onclick: function () { m.close(); } }, "Not yet"),
+        complete ? el("button", { class: "btn yellow", type: "button", onclick: function () { m.close(); certificateScreen(w); } }, "📜 Certificate") : null,
         el("button", { class: "btn big pink", type: "button", onclick: function () { m.close(); runMission(w, lv, lv.missions[0], false); } }, "Fight! ⚔️"))));
   }
 
@@ -927,24 +934,246 @@
       el("div", { class: "row end" }, el("button", { class: "btn lime", type: "button", onclick: function () { m.close(); } }, "Done"))));
   }
 
+  /* ---------- Mistakes: every wrong answer in a world is remembered for the fix-it round ---------- */
+  var REF = new Map();
+  C.worlds.forEach(function (w) {
+    w.levels.forEach(function (lv) {
+      var all = lv.missions.slice();
+      if (lv.side) all.push(lv.side);
+      all.forEach(function (ms) {
+        (ms.questions || []).forEach(function (q, i) { REF.set(q, { w: w.id, key: "q|" + lv.id + "|" + ms.id + "|" + i }); });
+        if (ms.type === "sort") (ms.cards || []).forEach(function (c) { REF.set(c, { w: w.id, key: "s|" + lv.id + "|" + ms.id + "|" + c.t }); });
+        if (ms.type === "match") (ms.pairs || []).forEach(function (p) { REF.set(p, { w: w.id, key: "m|" + lv.id + "|" + ms.id + "|" + p.a }); });
+      });
+    });
+  });
+  function recordWrong(obj) {
+    var r = REF.get(obj);
+    if (!r) return;
+    if (!S.mistakes[r.w]) S.mistakes[r.w] = {};
+    S.mistakes[r.w][r.key] = (S.mistakes[r.w][r.key] || 0) + 1;
+    save();
+  }
+  function clearWrong(obj) {
+    var r = REF.get(obj);
+    if (!r || !S.mistakes[r.w]) return;
+    delete S.mistakes[r.w][r.key];
+    save();
+  }
+  function findMission(w, lvId, msId) {
+    var lv = w.levels.filter(function (l) { return l.id === lvId; })[0];
+    if (!lv) return null;
+    if (msId === "side") return lv.side || null;
+    return lv.missions.filter(function (m) { return m.id === msId; })[0] || null;
+  }
+  // Up to 10 questions, the ones got wrong most often first, then shuffled
+  function reviewQuestions(w) {
+    var mk = S.mistakes[w.id] || {};
+    var keys = Object.keys(mk).sort(function (a, b) { return mk[b] - mk[a]; }).slice(0, 10);
+    var out = [];
+    keys.forEach(function (key) {
+      var p = key.split("|"), kind = p[0], rest = p.slice(3).join("|");
+      var ms = findMission(w, p[1], p[2]);
+      if (!ms) return;
+      var q = null;
+      if (kind === "q") {
+        q = (ms.questions || [])[+rest] || null;
+      } else if (kind === "s") {
+        var card = (ms.cards || []).filter(function (c) { return c.t === rest; })[0];
+        if (!card) return;
+        var right = ms.buckets.filter(function (b) { return b.id === card.b; })[0];
+        q = { q: "Where does " + card.t + " go?", pic: card.pic, a: right.pic + " " + right.label,
+          w: ms.buckets.filter(function (b) { return b.id !== card.b; }).map(function (b) { return b.pic + " " + b.label; }), hint: ms.hint };
+        REF.set(q, REF.get(card));
+      } else if (kind === "m") {
+        var pair = (ms.pairs || []).filter(function (x) { return x.a === rest; })[0];
+        if (!pair) return;
+        q = { q: "What is a " + pair.a + " file?", a: pair.b,
+          w: shuffle(ms.pairs.filter(function (x) { return x !== pair; }).map(function (x) { return x.b; })).slice(0, 3), hint: ms.hint };
+        REF.set(q, REF.get(pair));
+      }
+      if (q) out.push(q);
+    });
+    return shuffle(out);
+  }
+  function bossOf(w) { return w.levels.filter(function (l) { return l.boss; })[0]; }
+
   function bossBeaten(w, lv) {
-    var first = !S.bosses[w.id];
     S.bosses[w.id] = true;
+    save();
+    var qs = reviewQuestions(w);
+    if (S.reviewDone[w.id] || !qs.length) { S.reviewDone[w.id] = true; save(); worldComplete(w, !qs.length); return; }
+    sfx("win");
+    var nextW = C.worlds.filter(function (x) { return x.num === w.num + 1; })[0];
+    mount(el("main", { class: "celebrate" },
+      el("div", { class: "big-emoji pop emoji" }, "💥"),
+      el("h1", null, "You beat " + (lv.bossName || "the boss") + "!"),
+      el("div", { class: "banner good" }, "🛠️ One last step" + (nextW ? " before World " + nextW.num : "") + ": the fix-it round."),
+      el("p", { class: "lead" }, "Answer the " + qs.length + (qs.length === 1 ? " question" : " questions") + " that tripped you up in this world. Get them right and you earn your badge."),
+      el("div", { class: "row center" },
+        el("button", { class: "btn big lime", type: "button", onclick: function () { runReview(w); } }, "Start the fix-it round 🛠️"),
+        el("button", { class: "btn ghost", type: "button", onclick: goMap }, "Back to map 🗺️")),
+      footer()));
+    confetti(60);
+  }
+
+  function runReview(w) {
+    var qs = reviewQuestions(w);
+    if (!qs.length) { S.reviewDone[w.id] = true; save(); worldComplete(w, false); return; }
+    var stage = el("div", { class: "stage" });
+    mount(el("main", { class: "player" },
+      el("div", { class: "player-head" },
+        el("button", { class: "btn ghost small", type: "button", onclick: goMap }, "← Back"),
+        el("div", { class: "ptitle" }, el("p", { class: "kicker" }, "🛠️ Fix-it round · World " + w.num), el("h1", null, "Questions that tripped you up")),
+        el("span", { class: "spacer" }),
+        el("span", { class: "pill", title: "Difficulty" }, diff().icon + " " + diff().label)),
+      el("p", { class: "tip" }, "No pressure. Hints are on, and you can try again as often as you like."),
+      stage, footer()));
+    quizCore(stage, qs, { review: true, onDone: function () { S.reviewDone[w.id] = true; save(); worldComplete(w, false); } });
+  }
+
+  function worldComplete(w, perfect) {
+    var first = (S.unlockedWorld || 0) < w.num + 1;
     S.unlockedWorld = Math.max(S.unlockedWorld || 0, w.num + 1);
     save();
     sfx("win");
     var nextW = C.worlds.filter(function (x) { return x.num === w.num + 1; })[0];
     mount(el("main", { class: "celebrate" },
       el("div", { class: "big-emoji pop emoji" }, "🏆"),
-      el("h1", null, "You beat " + (lv.bossName || "the boss") + "!"),
+      el("h1", null, "World " + w.num + " complete!"),
+      perfect ? el("div", { class: "banner good" }, "🌟 No mistakes to fix. Perfect!") : null,
       el("div", { class: "badge-card" },
         el("p", { class: "kicker" }, first ? "New badge" : "Badge"),
         el("h2", null, "🏅 " + w.ocn),
         el("p", null, "This is the name of a real OCN unit you could study at KS4. You've already had a go at it.")),
       nextW ? el("p", { class: "lead" }, nextW.levels.length ? "World " + nextW.num + ": " + nextW.name + " is now open!" : "World " + nextW.num + ": " + nextW.name + " opens soon. Your teacher will tell you when.") : null,
-      el("div", { class: "row center" }, el("button", { class: "btn big lime", type: "button", onclick: goMap }, "Back to map 🗺️")),
+      el("div", { class: "row center" },
+        el("button", { class: "btn big yellow", type: "button", onclick: function () { certificateScreen(w); } }, "📜 Get your certificate"),
+        el("button", { class: "btn ghost", type: "button", onclick: goMap }, "Back to map 🗺️")),
       footer()));
     confetti(140);
+  }
+
+  /* ---------- Certificates: type a name, then download, save, print or email ---------- */
+  function worldStars(w) {
+    var t = 0;
+    w.levels.forEach(function (lv) { t += starsFor(lv); });
+    return t;
+  }
+  function drawCertificate(canvas, name, w) {
+    var c = canvas.getContext("2d");
+    var W = canvas.width, H = canvas.height;
+    var font = '"Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif';
+    c.fillStyle = "#ffffff"; c.fillRect(0, 0, W, H);
+    c.fillStyle = "#140f33"; c.fillRect(0, 0, W, 34); c.fillRect(0, H - 34, W, 34); c.fillRect(0, 0, 34, H); c.fillRect(W - 34, 0, 34, H);
+    c.strokeStyle = "#7CFF6B"; c.lineWidth = 10; c.strokeRect(58, 58, W - 116, H - 116);
+    c.strokeStyle = "#5b50c8"; c.lineWidth = 3; c.strokeRect(80, 80, W - 160, H - 160);
+    function arrow(x, y, s) {
+      c.fillStyle = "#251c5c"; c.fillRect(x, y, 32 * s, 32 * s);
+      c.fillStyle = "#7CFF6B";
+      [[14, 4, 4, 4], [10, 8, 12, 4], [6, 12, 20, 4], [2, 16, 28, 4], [11, 20, 10, 8]].forEach(function (r) { c.fillRect(x + r[0] * s, y + r[1] * s, r[2] * s, r[3] * s); });
+    }
+    arrow(W / 2 - 64, 120, 4);
+    c.textAlign = "center"; c.textBaseline = "alphabetic";
+    c.fillStyle = "#2f8a28"; c.font = "900 64px " + font; c.fillText("LEVEL UP", W / 2, 330);
+    c.fillStyle = "#140f33"; c.font = "800 86px " + font; c.fillText("Certificate of Achievement", W / 2, 450);
+    c.fillStyle = "#4b4390"; c.font = "500 40px " + font; c.fillText("This is to certify that", W / 2, 540);
+    c.fillStyle = name ? "#140f33" : "#c9c3e8"; c.font = "800 104px " + font;
+    c.fillText(name || "Your name", W / 2, 670, W - 300);
+    c.fillStyle = "#5b50c8"; c.fillRect(W / 2 - 420, 700, 840, 4);
+    c.fillStyle = "#4b4390"; c.font = "500 40px " + font; c.fillText("has completed", W / 2, 780);
+    c.fillStyle = "#140f33"; c.font = "800 62px " + font; c.fillText("World " + w.num + ": " + w.name, W / 2, 860);
+    c.fillStyle = "#4b4390"; c.font = "500 38px " + font;
+    c.fillText("and earned the badge 🏅 " + w.ocn + "  ·  ⭐ " + worldStars(w) + " stars", W / 2, 935, W - 300);
+    var date = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+    c.textAlign = "left"; c.fillStyle = "#140f33"; c.font = "600 34px " + font;
+    c.fillText(date, 170, 1060); c.fillRect(170, 1075, 420, 3);
+    c.fillStyle = "#4b4390"; c.font = "500 26px " + font; c.fillText("Date", 170, 1110);
+    c.textAlign = "right"; c.fillStyle = "#140f33"; c.fillRect(W - 590, 1075, 420, 3);
+    c.fillStyle = "#4b4390"; c.font = "500 26px " + font; c.fillText("Teacher's signature", W - 170, 1110);
+    c.textAlign = "center"; c.font = "500 22px " + font; c.fillText("Level Up © 2026 Declan Duddy", W / 2, 1138);
+  }
+
+  function certificateScreen(w) {
+    var touch = isTouch();
+    var canvas = el("canvas", { class: "cert-canvas", width: "1754", height: "1240", role: "img", "aria-label": "Your certificate" });
+    var input = el("input", { class: "type-input cert-name", type: "text", maxlength: "32", autocomplete: "off", spellcheck: "false", placeholder: "Type your name", "aria-label": "Your name" });
+    var fb = feedbackEl();
+    var steps = touch
+      ? ["Download it.", "Find it in your Files or Downloads.", "Print it, or email it to yourself."]
+      : ["Download it.", "Move it into your Level Up folder.", "Print it, or email it to yourself."];
+    var ticks = steps.map(function () { return false; });
+    var doneBtn = el("button", { class: "btn big lime", type: "button", disabled: true }, "✅ I did all 3");
+    var list = el("ol", { class: "steps" });
+    steps.forEach(function (s, k) {
+      var li = el("li", null);
+      var tick = el("button", { class: "tick", type: "button", "aria-pressed": "false", "aria-label": "Tick step " + (k + 1) });
+      tick.addEventListener("click", function () {
+        ticks[k] = !ticks[k];
+        tick.setAttribute("aria-pressed", String(ticks[k])); tick.textContent = ticks[k] ? "✓" : "";
+        li.classList.toggle("ticked", ticks[k]); sfx("pop");
+        doneBtn.disabled = !ticks.every(Boolean);
+      });
+      add(li, [tick, el("span", { class: "step-text" }, s), sayBtn(s)]);
+      list.appendChild(li);
+    });
+    function fileName() { return "Level Up certificate World " + w.num + ".png"; }
+    function ready() {
+      if (input.value.trim().length >= 2) return true;
+      sfx("soft"); setFb(fb, "hint", "Type your name first."); input.focus();
+      return false;
+    }
+    var dl = el("button", { class: "btn lime", type: "button" }, "⬇️ Download");
+    dl.addEventListener("click", function () {
+      if (!ready()) return;
+      canvas.toBlob(function (blob) {
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = fileName();
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+        sfx("good"); setFb(fb, "good", "Downloaded! Look for “" + fileName() + "” in your Downloads.");
+      }, "image/png");
+    });
+    var pr = el("button", { class: "btn", type: "button" }, "🖨️ Print");
+    pr.addEventListener("click", function () {
+      if (!ready()) return;
+      var wrap = el("div", { class: "cert-print-wrap" }, el("img", { src: canvas.toDataURL("image/png"), alt: "Certificate" }));
+      document.body.appendChild(wrap);
+      document.body.classList.add("printing-cert");
+      var cleaned = false;
+      function clean() { if (cleaned) return; cleaned = true; document.body.classList.remove("printing-cert"); wrap.remove(); }
+      window.addEventListener("afterprint", clean, { once: true });
+      setTimeout(function () { window.print(); setTimeout(clean, 1500); }, 150);
+    });
+    var em = el("a", { class: "btn yellow", href: "#" }, "📧 Email it to me");
+    em.addEventListener("click", function (e) {
+      if (!ready()) { e.preventDefault(); return; }
+      em.href = "mailto:?subject=" + encodeURIComponent("My Level Up certificate: World " + w.num) +
+        "&body=" + encodeURIComponent("I completed World " + w.num + ": " + w.name + " in Level Up and earned the " + w.ocn + " badge!\n\nRemember to attach the certificate file you downloaded: " + fileName());
+      setFb(fb, "neutral", "Your email app should open. Send it to yourself and attach the certificate file.");
+    });
+    input.addEventListener("input", function () { drawCertificate(canvas, input.value.trim(), w); });
+    doneBtn.addEventListener("click", function () {
+      S.certs[w.id] = true; save(); sfx("win"); confetti(60);
+      setFb(fb, "good", "📜 Certificate skills done! Downloading, saving and sharing are real ICT skills.");
+      doneBtn.disabled = true;
+    });
+    mount(el("div", { class: "map-screen" }, topbar(), el("main", { class: "screen" },
+      el("p", { class: "kicker" }, "📜 World " + w.num + " certificate"),
+      el("h1", null, "Your certificate"),
+      el("div", { class: "task-head" }, el("p", { class: "big-text" }, "1. Type your name. 2. Download it. 3. Save it, then print it or email it to yourself."),
+        sayBtn("Type your name. Download it. Save it, then print it or email it to yourself.")),
+      input,
+      el("p", { class: "small center" }, "Your name isn't saved anywhere. It's only on the certificate."),
+      el("div", { class: "cert-frame" }, canvas),
+      el("div", { class: "row center" }, dl, pr, em),
+      fb,
+      el("h2", { class: "q-text" }, "Tick each one when you've done it"),
+      list,
+      el("div", { class: "row center" }, doneBtn, el("button", { class: "btn ghost", type: "button", onclick: goMap }, "Back to map 🗺️")),
+      footer())));
+    drawCertificate(canvas, "", w);
+    setTimeout(function () { input.focus(); }, 60);
   }
 
   /* ---------- Quiz core (used by watch, quiz, boss and the Start Line) ---------- */
@@ -981,13 +1210,14 @@
           }
           if (text === q.a) {
             finished = true;
+            if (opts.review) clearWrong(q);
             b.classList.add("right"); sfx(opts.boss ? "hit" : "good");
             setFb(fb, "good", opts.boss ? "Hit! 💥 " + praise() : praise());
             if (opts.onRight) opts.onRight();
             wrap.querySelectorAll(".opt").forEach(function (x) { if (x !== b) x.disabled = true; });
             setTimeout(advance, 1100);
           } else {
-            b.classList.add("wrong"); b.disabled = true; sfx("soft");
+            b.classList.add("wrong"); b.disabled = true; sfx("soft"); recordWrong(q);
             setFb(fb, "hint", (opts.boss ? "Blocked! " : "Not quite. ") + (q.hint ? "Hint: " + q.hint : "Try another one."));
             if (S.difficulty === "chilled" && q.hint) speak(q.hint);
           }
@@ -1010,11 +1240,11 @@
   }
 
   ENGINES.quiz = function (root, ms, done) {
-    quizCore(root, pickQuestions(ms.questions), { onDone: done });
+    quizCore(root, shuffle(pickQuestions(ms.questions)), { onDone: done });
   };
 
   ENGINES.boss = function (root, ms, done, ctx) {
-    var qs = pickQuestions(ms.questions, countFor(ms.counts, 99));
+    var qs = shuffle(pickQuestions(ms.questions)).slice(0, countFor(ms.counts, 99));
     var hp = qs.length, max = qs.length;
     var fill = el("i", { style: "width:100%" });
     var sprite = el("div", { class: "boss-sprite emoji" }, ctx.level.icon);
@@ -1068,7 +1298,7 @@
     function startQuiz() {
       root.innerHTML = "";
       root.appendChild(el("p", { class: "kicker" }, "Quiz time"));
-      quizCore(root, pickQuestions(ms.questions), { onDone: done });
+      quizCore(root, shuffle(pickQuestions(ms.questions)), { onDone: done });
     }
   };
 
@@ -1146,7 +1376,7 @@
     });
     cards.forEach(function (c) {
       var ce = el("button", { class: "chip-card", type: "button" }, el("span", { class: "emoji" }, c.pic), el("span", null, c.t));
-      ce._b = c.b;
+      ce._b = c.b; ce._card = c;
       attachDrag(ce, function (id) { place(ce, id); }, function () { select(ce); });
       tray.appendChild(ce);
     });
@@ -1171,7 +1401,7 @@
         left--;
         if (left === 0) { tray.classList.add("empty"); setTimeout(done, 750); }
       } else {
-        sfx("soft");
+        sfx("soft"); recordWrong(ce._card);
         ce.classList.remove("shake"); void ce.offsetWidth; ce.classList.add("shake");
         setFb(fb, "hint", "Not that box. " + (ms.hint ? "Hint: " + ms.hint : "Try again."));
       }
@@ -1261,6 +1491,7 @@
         } else {
           sfx("soft");
           b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+          recordWrong(picked._p);
           setFb(fb, "hint", "Not a match. " + (ms.hint ? "Hint: " + ms.hint : "Try again."));
         }
       });
@@ -1337,7 +1568,7 @@
   }
 
   ENGINES.keys = function (root, ms, done) {
-    var rounds = ms.rounds.slice(0, countFor(ms.counts, ms.rounds.length));
+    var rounds = shuffle(ms.rounds.slice(0, countFor(ms.counts, ms.rounds.length)));
     var i = 0, locked = false;
     var touch = isTouch();
     var fb = feedbackEl();
@@ -1404,7 +1635,9 @@
         el("button", { class: "warm-card", type: "button", onclick: function () { m.close(); typingGame(); } },
           el("span", { class: "emoji big" }, "⌨️"), el("strong", null, "Fast Fingers"), el("span", { class: "small" }, "Best: " + (S.best.typing || 0) + " words")),
         el("button", { class: "warm-card", type: "button", onclick: function () { m.close(); targetGame(); } },
-          el("span", { class: "emoji big" }, "🎯"), el("strong", null, "Target Hunt"), el("span", { class: "small" }, "Best: " + (S.best.targets ? S.best.targets + " seconds" : "none yet")))),
+          el("span", { class: "emoji big" }, "🎯"), el("strong", null, "Target Hunt"), el("span", { class: "small" }, "Best: " + (S.best.targets ? S.best.targets + " seconds" : "none yet"))),
+        el("button", { class: "warm-card", type: "button", onclick: function () { m.close(); wordGame(); } },
+          el("span", { class: "emoji big" }, "🔤"), el("strong", null, "Word Up"), el("span", { class: "small" }, "Best streak: " + (S.best.words || 0) + " words"))),
       el("div", { class: "row end" }, el("button", { class: "btn ghost", type: "button", onclick: function () { m.close(); } }, "Close"))));
   }
 
@@ -1501,6 +1734,152 @@
       result.appendChild(el("div", { class: "row center" },
         el("button", { class: "btn lime", type: "button", onclick: targetGame }, "Play again"),
         el("button", { class: "btn ghost", type: "button", onclick: goMap }, "Back to map")));
+    }
+  }
+
+  /* Word Up: Wordle style. A clue and the first letter are given; pupils have 6 goes. */
+  function scoreGuess(guess, word) {
+    var res = [], counts = {}, i;
+    for (i = 0; i < word.length; i++) {
+      if (guess[i] === word[i]) res[i] = "correct";
+      else { res[i] = "absent"; counts[word[i]] = (counts[word[i]] || 0) + 1; }
+    }
+    for (i = 0; i < word.length; i++) {
+      if (res[i] !== "correct" && counts[guess[i]] > 0) { res[i] = "present"; counts[guess[i]]--; }
+    }
+    return res;
+  }
+
+  function wordGame() {
+    var lens = S.difficulty === "chilled" ? [3, 4] : S.difficulty === "spicy" ? [5] : [4, 5];
+    var pool = shuffle((C.wordUp || []).filter(function (x) { return lens.indexOf(x.w.length) >= 0; }));
+    if (!pool.length) pool = shuffle(C.wordUp || []);
+    var MAXG = 6, idx = 0, streak = 0, cur = null;
+    var clue = el("p", { class: "wu-clue" });
+    var starts = el("p", { class: "wu-starts" });
+    var board = el("div", { class: "wu-board", "aria-live": "polite" });
+    var info = el("div", { class: "type-info" });
+    var fb = feedbackEl();
+    var after = el("div", { class: "row center" });
+    var keyEls = {};
+    var kb = el("div", { class: "vk wu-kb", role: "group", "aria-label": "Letter keys" });
+    ["qwertyuiop", "asdfghjkl", "zxcvbnm"].forEach(function (row, r) {
+      var rowEl = el("div", { class: "vk-row" });
+      if (r === 2) rowEl.appendChild(el("button", { class: "vk-key vk-wide", type: "button", "aria-label": "Check my word", onclick: submit }, "Enter"));
+      row.split("").forEach(function (ch) {
+        var b = el("button", { class: "vk-key", type: "button", "aria-label": ch.toUpperCase(), onclick: function () { typeLetter(ch); } }, ch.toUpperCase());
+        keyEls[ch] = b;
+        rowEl.appendChild(b);
+      });
+      if (r === 2) rowEl.appendChild(el("button", { class: "vk-key vk-wide", type: "button", "aria-label": "Delete a letter", onclick: backspace }, "⌫"));
+      kb.appendChild(rowEl);
+    });
+    var hintBtn = el("button", { class: "btn ghost small", type: "button" }, "💡 Hint");
+    hintBtn.addEventListener("click", function () {
+      if (!cur || cur.over || cur.hinted) return;
+      cur.hinted = true; hintBtn.disabled = true;
+      var pos = 1;
+      setFb(fb, "neutral", "Hint: letter " + (pos + 1) + " is " + cur.word[pos].toUpperCase() + ".");
+    });
+    mount(el("div", { class: "map-screen" }, topbar(), el("main", { class: "player" }, el("div", { class: "stage center" },
+      el("h1", null, "🔤 Word Up"),
+      el("p", { class: "lead wu-lead" }, "Read the clue and work out the IT word. You get 6 goes."),
+      el("div", { class: "task-head wu-head" }, clue, sayBtn(function () { return cur ? cur.def : ""; })),
+      starts, board, fb, after, kb,
+      el("div", { class: "row center" }, S.difficulty === "spicy" ? null : hintBtn),
+      el("p", { class: "wu-legend" }, "🟩 right letter, right place · 🟨 in the word, wrong place · ⬛ not in the word"),
+      info), footer())));
+    function onKey(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (/^[a-z]$/i.test(e.key)) { e.preventDefault(); typeLetter(e.key.toLowerCase()); }
+      else if (e.key === "Backspace") { e.preventDefault(); backspace(); }
+      else if (e.key === "Enter") { e.preventDefault(); if (cur && cur.over) next(); else submit(); }
+    }
+    document.addEventListener("keydown", onKey);
+    onCleanup(function () { document.removeEventListener("keydown", onKey); });
+    next();
+
+    function next() {
+      var item = pool[idx % pool.length]; idx++;
+      cur = { word: item.w.toLowerCase(), def: item.d, row: 0, guess: item.w[0].toLowerCase(), over: false, hinted: false };
+      clue.textContent = item.d;
+      starts.textContent = "Starts with " + item.w[0].toUpperCase() + " · " + item.w.length + " letters";
+      board.innerHTML = "";
+      for (var r = 0; r < MAXG; r++) {
+        var row = el("div", { class: "wu-row" });
+        for (var c = 0; c < cur.word.length; c++) row.appendChild(el("span", { class: "wu-tile" }));
+        board.appendChild(row);
+      }
+      Object.keys(keyEls).forEach(function (k) { keyEls[k].classList.remove("correct", "present", "absent"); });
+      after.innerHTML = ""; setFb(fb, "", "");
+      hintBtn.disabled = false;
+      draw();
+      if (S.autoRead) speak(item.d);
+    }
+    function draw() {
+      var row = board.children[cur.row];
+      if (!row) return;
+      Array.prototype.forEach.call(row.children, function (t, i) {
+        t.textContent = cur.guess[i] ? cur.guess[i].toUpperCase() : "";
+        t.className = "wu-tile" + (i === 0 ? " given" : cur.guess[i] ? " filled" : "");
+      });
+      updateInfo();
+    }
+    function updateInfo() { info.textContent = "Streak: " + streak + "   ·   Best streak: " + (S.best.words || 0); }
+    function typeLetter(ch) {
+      if (!cur || cur.over || cur.guess.length >= cur.word.length) return;
+      cur.guess += ch; sfx("pop"); draw();
+    }
+    function backspace() {
+      if (!cur || cur.over || cur.guess.length <= 1) return;
+      cur.guess = cur.guess.slice(0, -1); draw();
+    }
+    function submit() {
+      if (!cur || cur.over) return;
+      if (cur.guess.length < cur.word.length) {
+        sfx("soft");
+        var row = board.children[cur.row];
+        row.classList.remove("shake"); void row.offsetWidth; row.classList.add("shake");
+        setFb(fb, "hint", "Fill every box first.");
+        return;
+      }
+      var res = scoreGuess(cur.guess, cur.word);
+      var tiles = board.children[cur.row].children;
+      var names = { correct: "right place", present: "wrong place", absent: "not in the word" };
+      res.forEach(function (st, i) {
+        tiles[i].className = "wu-tile " + st;
+        tiles[i].setAttribute("aria-label", cur.guess[i].toUpperCase() + ", " + names[st]);
+        var k = keyEls[cur.guess[i]];
+        if (k && !k.classList.contains("correct")) {
+          if (st === "correct") { k.classList.remove("present", "absent"); k.classList.add("correct"); }
+          else if (st === "present") { k.classList.remove("absent"); k.classList.add("present"); }
+          else if (!k.classList.contains("present")) k.classList.add("absent");
+        }
+      });
+      if (cur.guess === cur.word) {
+        cur.over = true; streak++;
+        var pb = streak > (S.best.words || 0);
+        if (pb) { S.best.words = streak; save(); }
+        sfx("win"); confetti(35);
+        setFb(fb, "good", "✅ You got it: " + cur.word.toUpperCase() + "!" + (pb ? " 🏆 New best streak: " + streak : ""));
+        endWord();
+      } else if (cur.row >= MAXG - 1) {
+        cur.over = true; streak = 0;
+        sfx("soft");
+        setFb(fb, "hint", "The word was " + cur.word.toUpperCase() + ". You'll get the next one.");
+        endWord();
+      } else {
+        sfx("soft");
+        cur.row++; cur.guess = cur.word[0];
+        setFb(fb, "", "");
+        draw();
+      }
+    }
+    function endWord() {
+      updateInfo();
+      after.innerHTML = "";
+      after.appendChild(el("button", { class: "btn lime", type: "button", onclick: next }, "Next word ▶"));
+      after.appendChild(el("button", { class: "btn ghost", type: "button", onclick: goMap }, "Back to map"));
     }
   }
 

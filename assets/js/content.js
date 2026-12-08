@@ -71,6 +71,54 @@ window.LU_CONTENT = {
     spicy: ["keyboard", "password", "printer", "monitor", "website", "download", "spreadsheet", "presentation", "browser", "shortcut", "storage", "processor"]
   },
 
+  /* Word Up warm-up: guess the IT word from its meaning. The first letter is given. 3 to 5 letters.
+     Chilled uses 3 and 4 letter words, normal 4 and 5, spicy 5. */
+  wordUp: [
+    { w: "app", d: "A program on a phone or tablet." },
+    { w: "bug", d: "A mistake in a computer program." },
+    { w: "usb", d: "The port you plug a memory stick into." },
+    { w: "tab", d: "One page open along the top of your web browser." },
+    { w: "web", d: "All the websites on the internet, linked together." },
+    { w: "cpu", d: "The processor. The brain of the computer." },
+    { w: "ram", d: "Memory the computer uses while it's working." },
+    { w: "esc", d: "The key you press to escape or cancel." },
+    { w: "code", d: "Instructions written for a computer to follow." },
+    { w: "byte", d: "A small unit of data, made of 8 bits." },
+    { w: "data", d: "Facts and figures that a computer stores." },
+    { w: "file", d: "A saved document, photo or song." },
+    { w: "save", d: "Keep your work so it isn't lost." },
+    { w: "link", d: "Click it to jump to another page." },
+    { w: "icon", d: "A small picture you click to open an app." },
+    { w: "scan", d: "Copy a paper page into the computer." },
+    { w: "undo", d: "Take back your last move. Ctrl and Z." },
+    { w: "copy", d: "Make a duplicate of something. Ctrl and C." },
+    { w: "spam", d: "Junk email that you didn't ask for." },
+    { w: "chat", d: "Talk to people by typing messages online." },
+    { w: "blog", d: "An online diary that people can read." },
+    { w: "zoom", d: "Make the page look bigger." },
+    { w: "chip", d: "A tiny part inside a computer that processes data." },
+    { w: "post", d: "Share something on social media." },
+    { w: "hack", d: "Break into a computer without permission." },
+    { w: "mouse", d: "You move it around to point and click." },
+    { w: "email", d: "A message sent over the internet." },
+    { w: "click", d: "Press a mouse button." },
+    { w: "cloud", d: "Online storage you can reach from any device." },
+    { w: "virus", d: "A harmful program that can spread to other computers." },
+    { w: "login", d: "Type your username and password to get in." },
+    { w: "pixel", d: "A tiny dot that makes up the picture on a screen." },
+    { w: "paste", d: "Put copied text somewhere new. Ctrl and V." },
+    { w: "print", d: "Put your work onto paper." },
+    { w: "emoji", d: "A small picture you add to a message." },
+    { w: "share", d: "Send something to other people online." },
+    { w: "robot", d: "A machine that is programmed to do jobs." },
+    { w: "enter", d: "The key that starts a new line." },
+    { w: "shift", d: "Hold this key down for one capital letter." },
+    { w: "space", d: "The longest key on the keyboard." },
+    { w: "input", d: "Information that goes INTO a computer." },
+    { w: "crash", d: "When an app or computer suddenly stops working." },
+    { w: "video", d: "Moving pictures you can watch and share." }
+  ],
+
   /* ---------------- Worlds ---------------- */
   worlds: [
     {
