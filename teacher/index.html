@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level Up | Teacher page</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23251c5c'/%3E%3Cg fill='%237CFF6B'%3E%3Crect x='14' y='4' width='4' height='4'/%3E%3Crect x='10' y='8' width='12' height='4'/%3E%3Crect x='6' y='12' width='20' height='4'/%3E%3Crect x='2' y='16' width='28' height='4'/%3E%3Crect x='11' y='20' width='10' height='8'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root{--ink:#140f33;--muted:#4b4390;--edge:#d9d3ff;--lime:#2f8a28;--accent:#5b50c8;--paper:#f7f5ff}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:#fff;line-height:1.5;font-size:17px}
+  header{background:#140f33;color:#fff;padding:22px 24px}
+  header .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header svg{width:48px;height:48px}
+  header h1{margin:0;font-size:30px;letter-spacing:.04em}
+  header h1 span{color:#7CFF6B}
+  header p{margin:2px 0 0;color:#cfc9ff}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  main.wrap{padding-top:10px;padding-bottom:40px}
+  nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+  nav a{background:var(--paper);border:2px solid var(--edge);border-radius:999px;padding:4px 12px;color:var(--accent);font-weight:700;text-decoration:none;font-size:15px}
+  h2{font-size:26px;margin:34px 0 8px;padding-top:6px;border-top:3px solid var(--edge)}
+  h3{margin:18px 0 6px}
+  .card{background:var(--paper);border:2px solid var(--edge);border-radius:16px;padding:14px 18px;margin:12px 0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+  table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
+  th,td{border:1px solid var(--edge);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:#ece8ff}
+  .emoji{font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+  .code{font-size:40px;letter-spacing:10px;white-space:nowrap}
+  .pin{font-size:34px;font-weight:900;letter-spacing:8px;color:var(--accent)}
+  .tag{display:inline-block;background:#e4ddff;border-radius:999px;padding:1px 9px;margin:1px 2px;font-size:13px;font-weight:700;color:var(--muted)}
+  .script{background:#fff;border:2px dashed var(--edge);border-radius:12px;padding:10px 14px;margin:8px 0}
+  .script ol{margin:6px 0;padding-left:22px}
+  .script .file{font-family:Consolas,"Courier New",monospace;background:#ece8ff;border-radius:6px;padding:0 6px}
+  .lesson td:first-child{white-space:nowrap;font-weight:700}
+  .btn{display:inline-block;background:#140f33;color:#fff;border:0;border-radius:12px;padding:10px 16px;font-weight:800;cursor:pointer;font-size:16px;text-decoration:none}
+  footer{border-top:3px solid var(--edge);margin-top:40px;padding:16px 0;color:var(--muted);font-size:14px;text-align:center}
+  @media print{
+    header{background:#fff;color:#000;border-bottom:3px solid #000} header p{color:#333}
+    nav,.noprint{display:none}
+    h2{break-before:auto} .card,.script,table{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#251c5c"/><g fill="#7CFF6B"><rect x="14" y="4" width="4" height="4"/><rect x="10" y="8" width="12" height="4"/><rect x="6" y="12" width="20" height="4"/><rect x="2" y="16" width="28" height="4"/><rect x="11" y="20" width="10" height="8"/></g></svg>
+    <div><h1><span>LEVEL UP</span> · Teacher page</h1><p>Everything staff need to run the journey. Please don't share this page with pupils.</p></div>
+  </div>
+</header>
+<main class="wrap">
+  <nav class="noprint">
+    <a href="#lesson">Running a lesson</a><a href="#codes">Picture codes and PIN</a><a href="#levels">Difficulty</a>
+    <a href="#map">Journey and CCEA mapping</a><a href="#scripts">Voiceover scripts</a><a href="#privacy">Privacy</a>
+    <a href="../">Open Level Up</a><a href="../test/">Laptop check</a>
+  </nav>
+
+  <h2 id="lesson">Running a 40 minute lesson</h2>
+  <table class="lesson">
+    <tr><th>Time</th><th>What happens</th></tr>
+    <tr><td>5 mins</td><td>Warm-up from the 🏃 button: Fast Fingers (typing) or Target Hunt (mouse). Pupils try to beat their own best.</td></tr>
+    <tr><td>8 mins</td><td>Mission 1, usually a Watch mission: short read-aloud cards, then 3 tap questions.</td></tr>
+    <tr><td>8 mins</td><td>Mission 2: a hands-on task (sort, label, shortcut keys).</td></tr>
+    <tr><td>4 mins</td><td>Choice break.</td></tr>
+    <tr><td>8 mins</td><td>Mission 3, or the side quest for anyone who has already cleared the level.</td></tr>
+    <tr><td>3 mins</td><td>Win screen and quick check-in. Note stars in the class tracker.</td></tr>
+  </table>
+  <div class="grid">
+    <div class="card"><strong>2 missions clear a level.</strong> Everyone can succeed on a hard day. The third mission earns ⭐⭐⭐.</div>
+    <div class="card"><strong>Side quests are extension.</strong> They open once a level is cleared and earn a 💎 gem.</div>
+    <div class="card"><strong>The boss opens after 2 cleared levels.</strong> Beating it earns a badge named after a real OCN NI unit.</div>
+    <div class="card"><strong>No fail screens.</strong> Wrong answers show a hint and pupils try again. Stars are never taken away.</div>
+  </div>
+
+  <h2 id="codes">Picture codes and the teacher PIN</h2>
+  <p>If a pupil changes laptop or loses their progress, give them the code for their current world. They tap <em>Been here before?</em> on the start screen, or ⚙️ Settings, then <em>Enter code</em>.</p>
+  <table id="code-table"><tr><th>World</th><th>Code (tap in this order)</th><th>In words</th></tr></table>
+  <div class="card">
+    <h3>Teacher menu</h3>
+    <p>Open ⚙️ Settings, tap <strong>Teacher menu</strong> and enter the PIN:</p>
+    <p class="pin">2580</p>
+    <p>From there you can open worlds, open every boss, open the KS4 secret world, see a pupil's Start Line results, or reset a laptop.</p>
+  </div>
+
+  <h2 id="levels">Difficulty and the Start Line</h2>
+  <p>The Start Line takes about 10 minutes: 5 skills tasks (mouse, drag, typing, double-click, scrolling), 8 knowledge questions with no feedback, then 4 confidence questions and "what puts you off computers?". Pupils never see a percentage. They see a starting difficulty, which they can change at any time.</p>
+  <table>
+    <tr><th>Start Line total (out of 13)</th><th>Starting difficulty</th><th>What changes</th></tr>
+    <tr><td>0 to 5</td><td>🧊 Chilled</td><td>2 answer choices, hints read aloud, fewer cards to sort, Ctrl keys shown</td></tr>
+    <tr><td>6 to 10</td><td>🙂 Normal</td><td>3 answer choices, standard number of cards</td></tr>
+    <tr><td>11 to 13</td><td>🌶️ Spicy</td><td>4 answer choices, extra questions, every card, Ctrl letters hidden until asked</td></tr>
+  </table>
+  <p>A skill point is awarded for finishing each task within a time limit (15 to 30 seconds). The summary card on the results screen is for you: copy it into the class tracker.</p>
+
+  <h2 id="map">Journey and CCEA mapping</h2>
+  <p>Each mission is tagged with the CCEA Using ICT "E" it gives evidence for. Badges are named after units of the OCN NI Level 1 Award in Information Technology Applications.</p>
+  <div id="journey"></div>
+
+  <h2 id="scripts">Voiceover scripts</h2>
+  <p>Record each script on your phone in a quiet room. Read each card, then leave a 2 second pause. Save one recording per mission with the file name shown, then send them over to be turned into clips.</p>
+  <div id="scripts-list"></div>
+
+  <h2 id="privacy">Privacy</h2>
+  <div class="card">
+    <p>Level Up has no accounts and no tracking, and it sends nothing to any other website. Pupils pick a cartoon character, not a name. Progress is stored only in the browser on each laptop. Pupil names belong in the class tracker, which stays on EA systems.</p>
+  </div>
+  <p class="noprint"><button class="btn" onclick="window.print()">🖨️ Print this page</button></p>
+</main>
+<footer>Level Up © 2026 Declan Duddy. All rights reserved.</footer>
+
+<script src="../assets/js/content.js?v=1"></script>
+<script>
+(function () {
+  var C = window.LU_CONTENT;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  var typeNames = { watch: "Watch", quiz: "Quiz", sort: "Sort", label: "Label", match: "Match", practical: "Practical", keys: "Shortcut keys", boss: "Boss quiz" };
+
+  // Codes
+  var ct = document.getElementById("code-table");
+  C.worlds.forEach(function (w) {
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td><strong>World " + w.num + ": " + esc(w.name) + "</strong>" + (w.status !== "open" ? " <span class='tag'>coming soon</span>" : "") + "</td>" +
+      "<td class='emoji code'>" + w.code.join(" ") + "</td><td>" + w.code.map(function (p) { return C.codeNames[p]; }).join(", ") + "</td>";
+    ct.appendChild(tr);
+  });
+  var k = document.createElement("tr");
+  k.innerHTML = "<td><strong>KS4 secret world</strong> <span class='tag'>Week 10</span></td><td class='emoji code'>" + C.ks4Code.join(" ") + "</td><td>" + C.ks4Code.map(function (p) { return C.codeNames[p]; }).join(", ") + "</td>";
+  ct.appendChild(k);
+
+  // Journey
+  var j = document.getElementById("journey");
+  C.worlds.forEach(function (w) {
+    var h = "<h3><span class='emoji'>" + w.icon + "</span> World " + w.num + ": " + esc(w.name) + " <span class='tag'>OCN unit: " + esc(w.ocn) + "</span></h3>";
+    if (!w.levels.length) { j.insertAdjacentHTML("beforeend", h + "<p>Coming soon. " + esc(w.intro) + "</p>"); return; }
+    var rows = "<table><tr><th>Level</th><th>Mission</th><th>Type</th><th>CCEA Using ICT</th></tr>";
+    w.levels.forEach(function (lv) {
+      var all = lv.missions.slice();
+      if (lv.side) all.push(Object.assign({ isSide: true }, lv.side));
+      all.forEach(function (m, i) {
+        rows += "<tr><td>" + (i === 0 ? "<strong>" + esc(lv.title) + "</strong>" + (lv.boss ? " (boss)" : "") : "") + "</td>" +
+          "<td>" + (m.isSide ? "💎 Side quest: " : "") + esc(m.title) + "</td><td>" + (typeNames[m.type] || m.type) + "</td>" +
+          "<td>" + (m.e || []).map(function (e) { return "<span class='tag'>" + e + "</span>"; }).join("") + "</td></tr>";
+      });
+    });
+    j.insertAdjacentHTML("beforeend", h + rows + "</table>");
+  });
+
+  // Voiceover scripts
+  var sl = document.getElementById("scripts-list");
+  C.worlds.forEach(function (w) {
+    w.levels.forEach(function (lv) {
+      lv.missions.forEach(function (m) {
+        if (m.type !== "watch" || !m.cards) return;
+        var file = lv.id + "-" + m.id;
+        var html = "<div class='script'><strong>World " + w.num + " · " + esc(lv.title) + " · " + esc(m.title) + "</strong> · save as <span class='file'>" + file + "</span><ol>";
+        m.cards.forEach(function (c) { html += "<li>" + esc(c.text) + "</li>"; });
+        sl.insertAdjacentHTML("beforeend", html + "</ol></div>");
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
