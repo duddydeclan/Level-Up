@@ -144,6 +144,20 @@ window.LU_CONTENT = {
     { w: "table", d: "Information set out in rows and columns." }
   ],
 
+  /* Robot Run warm-up: the mazes get harder. S is the start, G the battery, # a wall.
+     max limits the blocks, and loop shows the Repeat control. */
+  robotRun: [
+    { rows: ["S.G"], face: "right", hint: "Two steps forward." },
+    { rows: ["S#", ".#", "G#"], face: "down", hint: "The robot is facing down." },
+    { rows: ["..S", ".##", "G##"], face: "left", hint: "Go left, then turn left to face down." },
+    { rows: ["S.#", "#..", "##G"], face: "right", hint: "Forward, turn right, forward, turn left, forward, turn right, forward." },
+    { rows: ["S...#", "#.#.#", "#.#.G"], face: "right", hint: "Don't go down the first gap. It's a dead end." },
+    { rows: ["S#..G", ".#.##", "...##"], face: "down", hint: "Down, along, up, then along." },
+    { rows: ["S.....G"], face: "right", max: 2, loop: true, hint: "Use 1 Forward block and repeat it 6 times." },
+    { rows: ["S...", "###.", "###.", "###G"], face: "right", max: 4, loop: true, hint: "Forward 3 times, turn right, then repeat it." },
+    { rows: ["S.##", "#..#", "##..", "###G"], face: "right", max: 4, loop: true, hint: "Forward, turn right, forward, turn left. Repeat it 3 times." }
+  ],
+
   /* ---------------- Worlds ---------------- */
   worlds: [
     {
@@ -1230,6 +1244,318 @@ window.LU_CONTENT = {
                 { q: "Which formula finds the biggest number in B2 to B6?", a: "=MAX(B2:B6)", w: ["=MIN(B2:B6)", "=SUM(B2:B6)", "=BIG(B2:B6)"], hint: "Max is short for maximum.", spicy: true },
                 { q: "=AVERAGE(B2:B5) works out...", a: "The mean of B2 to B5", w: ["The total of B2 to B5", "The biggest of B2 to B5", "How many cells there are"], hint: "Add them up and share them out.", spicy: true },
                 { q: "When you fill a formula down, the cell names...", a: "Change to match each row", w: ["Stay exactly the same", "Get deleted", "Turn into letters"], hint: "=B2+C2 becomes =B3+C3 on the next row.", spicy: true }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: "w5", num: 5, name: "Code & AI", icon: "🤖", colour: "#C77DFF", status: "open",
+      ocn: "Coding and programming", body: "AQA Unit Award Scheme", code: ["🍕", "🎮", "⚽"],
+      intro: "Think like a robot, code a robot, then find out how AI really learns.",
+      career: {
+        title: "AI Prompt Engineer", icon: "🧠", app: "Adobe Express (Generate image)", e: ["Explore", "Express", "Evaluate"],
+        brief: "A games company wants ideas for a new game character. Use AI to make them, then check its work.",
+        teacherNote: "Check Generate image is switched on for pupil accounts. If it isn't, run the job on the board with your account and let pupils write the prompts.",
+        steps: [
+          "Open Adobe Express and find Generate image.",
+          "Type a short prompt, like a robot playing football.",
+          "Make your prompt better. Add a colour, a place and a style, like cartoon. Generate again.",
+          "Compare the pictures. Which is best, and why?",
+          "Check for AI mistakes, like extra fingers or messy writing.",
+          "Download your best one and save it in your Level Up folder."
+        ],
+        stepsTouch: [
+          "Open the Adobe Express app and find Generate image.",
+          "Type a short prompt, like a robot playing football.",
+          "Make your prompt better. Add a colour, a place and a style, like cartoon. Generate again.",
+          "Compare the pictures. Which is best, and why?",
+          "Check for AI mistakes, like extra fingers or messy writing.",
+          "Download your best one and save it to your device."
+        ],
+        stretch: [
+          "Put your picture on a poster with the words Made with AI, so people know.",
+          "Write down one way AI pictures could be used to trick people."
+        ]
+      },
+      levels: [
+        {
+          id: "w5l1", title: "Think like a robot", icon: "📝",
+          missions: [
+            {
+              id: "m1", type: "watch", title: "What is coding?", e: ["Explore"],
+              video: null,
+              cards: [
+                { pic: "💻", text: "Computers can't think for themselves. They follow instructions called CODE." },
+                { pic: "📝", text: "An ALGORITHM is a list of steps to do a job, like a recipe." },
+                { pic: "🔢", text: "The order matters. Shoes on, then socks? That's a bug!" },
+                { pic: "🐞", text: "A BUG is a mistake in code. DEBUGGING means finding it and fixing it." },
+                { pic: "🔁", text: "A LOOP repeats steps, like jump 10 times." },
+                { pic: "🚦", text: "Code runs phones, games, cars and even traffic lights." }
+              ],
+              questions: [
+                { q: "An algorithm is...", a: "A list of steps to do a job", w: ["A type of robot", "A computer screen", "A video game"], hint: "Like a recipe." },
+                { q: "A bug is...", a: "A mistake in code", w: ["A virus from a website", "A type of mouse", "A fast computer"], hint: "Something that makes code go wrong." },
+                { q: "Debugging means...", a: "Finding and fixing mistakes", w: ["Deleting all your code", "Buying a new computer", "Turning it off"], hint: "De means taking away." }
+              ]
+            },
+            {
+              id: "m2", type: "order", title: "Write the algorithm", e: ["Explore", "Express"], setIcon: "📝",
+              prompt: "Put the steps in the right order so a robot could follow them.",
+              hint: "What has to happen first? What comes next?",
+              sets: [
+                { name: "Save your work", cards: [
+                  { t: "Click File", pic: "📁" },
+                  { t: "Click Save As", pic: "💾" },
+                  { t: "Pick your Level Up folder", pic: "🗂️" },
+                  { t: "Type a name for the file", pic: "⌨️" },
+                  { t: "Click Save", pic: "✅" },
+                  { t: "Check it's in the folder", pic: "🔍" }
+                ] },
+                { name: "Send an email", cards: [
+                  { t: "Open your email", pic: "📧" },
+                  { t: "Click New", pic: "➕" },
+                  { t: "Type the email address", pic: "⌨️" },
+                  { t: "Add a subject", pic: "🏷️" },
+                  { t: "Write your message", pic: "✍️" },
+                  { t: "Click Send", pic: "📤" }
+                ] },
+                { name: "Brush your teeth", cards: [
+                  { t: "Pick up your toothbrush", pic: "🦷" },
+                  { t: "Put toothpaste on it", pic: "🧴" },
+                  { t: "Brush for 2 minutes", pic: "⏱️" },
+                  { t: "Spit", pic: "💦" },
+                  { t: "Rinse your brush", pic: "🚿" },
+                  { t: "Put it away", pic: "✅" }
+                ] }
+              ],
+              counts: { chilled: 4, normal: 5, spicy: 6 }
+            },
+            {
+              id: "m3", type: "spot", title: "Find the bugs", e: ["Evaluate"], frame: "code", found: "🐞 Bugs found",
+              prompt: "A robot chef wrote this algorithm for a jam sandwich. Find the bugs.",
+              tip: "Read each line like a robot would. {Tap} the lines with bugs.",
+              win: "Bugs squashed! You think like a real coder.",
+              flags: [
+                { id: "number", label: "Wrong number", why: "A sandwich needs 2 slices, not 3. Computers do exactly what you tell them." },
+                { id: "place", label: "Wrong place", why: "The jam goes on the bread, not the table!" },
+                { id: "order", label: "Wrong order", why: "You can't eat it yet. The slices aren't together!" },
+                { id: "loop", label: "Never-ending loop", why: "Forever never stops! A loop needs an end, like repeat 10 times." },
+                { id: "typo", label: "Typo", why: "Knfe should be knife. A computer can't guess what you meant." }
+              ],
+              parts: [
+                { role: "line", text: "1. Get 3 slices of bread.", flag: "number" },
+                { role: "line", text: "2. Open the jam jar." },
+                { role: "line", text: "3. Spread the jam on the table.", flag: "place" },
+                { role: "line", text: "4. Put the lid back on the jar." },
+                { role: "line", text: "5. Eat the sandwich.", flag: "order" },
+                { role: "line", text: "6. Put the slices together." },
+                { role: "line", text: "7. Repeat forever: take a bite.", flag: "loop" },
+                { role: "line", text: "8. Wash the knfe.", flag: "typo" },
+                { role: "line", text: "9. Put the plate away." }
+              ],
+              counts: { chilled: 3, normal: 4, spicy: 5 }
+            }
+          ],
+          side: {
+            id: "side", type: "match", title: "Coding words", e: ["Explore"], ask: "What does {a} mean?",
+            prompt: "Match each word to what it means.",
+            hint: "Think about the robot chef.",
+            pairs: [
+              { a: "Algorithm", b: "📝 Steps to do a job, in order" },
+              { a: "Code", b: "💻 Instructions written for a computer" },
+              { a: "Bug", b: "🐞 A mistake in the code" },
+              { a: "Debug", b: "🔧 Find and fix mistakes" },
+              { a: "Loop", b: "🔁 Repeat some steps" },
+              { a: "Sequence", b: "🔢 Steps in the right order" },
+              { a: "Run", b: "▶️ Make the computer follow the code" },
+              { a: "Program", b: "📦 A set of code that does a job" }
+            ],
+            counts: { chilled: 4, normal: 6, spicy: 8 }
+          }
+        },
+        {
+          id: "w5l2", title: "Code it", icon: "🧱",
+          missions: [
+            {
+              id: "m1", type: "watch", title: "Blocks and robots", e: ["Explore"],
+              video: null,
+              cards: [
+                { pic: "🧱", text: "Block coding lets you build code by snapping blocks together. No typing needed." },
+                { pic: "⬆️↩️↪️", text: "Each block is one command, like move forward or turn left." },
+                { pic: "▶️", text: "Press Run and the robot follows your blocks in order, from first to last." },
+                { pic: "🔁", text: "A LOOP repeats your blocks, so you don't need the same block again and again." },
+                { pic: "🐞🔧", text: "If it goes wrong, don't panic. Find the bug, fix it and run it again. Every coder does this." },
+                { pic: "🎮", text: "Real coders use block tools like Scratch and MakeCode to make games." }
+              ],
+              questions: [
+                { q: "What does Run do?", a: "Makes the robot follow your code", w: ["Deletes your code", "Saves your code", "Turns off the robot"], hint: "Press it to see what happens." },
+                { q: "A loop...", a: "Repeats some blocks", w: ["Deletes some blocks", "Stops the robot", "Changes the colour"], hint: "Round and round." },
+                { q: "Your code doesn't work. You should...", a: "Find the bug, fix it and try again", w: ["Give up", "Delete everything", "Blame the robot"], hint: "Every coder does this." }
+              ]
+            },
+            {
+              id: "m2", type: "code", title: "Robot maze", e: ["Explore", "Express"],
+              prompt: "Code the robot to its battery 🔋.",
+              mazes: [
+                { rows: ["S..G"], face: "right", hint: "Count the squares to the battery." },
+                { rows: ["S.#", "#.#", "#.G"], face: "right", hint: "Go forward, turn right to face down, then turn left at the bottom." },
+                { rows: ["S..#", "##.#", "G..#"], face: "right", hint: "After going down, turn right again to face the battery." },
+                { rows: ["S...#", "#.#.#", "#.#.G"], face: "right", hint: "Don't go down the first gap. It's a dead end." },
+                { rows: ["S#..G", ".#.##", "...##"], face: "down", hint: "Go down, along, up, then along to the battery." }
+              ],
+              counts: { chilled: 3, normal: 4, spicy: 5 }
+            },
+            {
+              id: "m3", type: "code", title: "Loop it", e: ["Explore", "Evaluate"],
+              prompt: "Use Repeat so a few blocks do a lot of work.",
+              mazes: [
+                { rows: ["S.....G"], face: "right", max: 2, loop: true, ask: "Only 2 blocks allowed! Use Repeat to reach the battery.", hint: "Use 1 Forward block and repeat it 6 times." },
+                { rows: ["S...", "###.", "###.", "###G"], face: "right", max: 4, loop: true, ask: "Only 4 blocks allowed. Find the pattern, then repeat it.", hint: "Forward 3 times, then turn right. Repeat it 2 times." },
+                { rows: ["S.##", "#..#", "##..", "###G"], face: "right", max: 4, loop: true, ask: "It's a staircase! Only 4 blocks allowed.", hint: "Forward, turn right, forward, turn left. Repeat it 3 times." }
+              ],
+              counts: { chilled: 2, normal: 2, spicy: 3 }
+            }
+          ],
+          side: {
+            id: "side", type: "practical", title: "Code a real game", e: ["Express", "Exhibit"],
+            intro: "Make a real game character move in MakeCode Arcade. Tick each step when you've done it.",
+            steps: [
+              "Open arcade.makecode.com in your browser and start a New Project.",
+              "From Sprites, drag set mySprite to sprite of kind Player into on start.",
+              "Click the grey square and draw your own character.",
+              "From Controller, drag move mySprite with buttons under it.",
+              "Test it in the game screen. Move your character with the arrow keys.",
+              "Give your project a name and save it."
+            ],
+            introTouch: "Make a real game character move in MakeCode Arcade. Tick each step when you've done it.",
+            stepsTouch: [
+              "Open arcade.makecode.com in your browser and start a New Project.",
+              "From Sprites, drag set mySprite to sprite of kind Player into on start.",
+              "Tap the grey square and draw your own character.",
+              "From Controller, drag move mySprite with buttons under it.",
+              "Test it in the game screen with the on-screen buttons.",
+              "Give your project a name and save it."
+            ],
+            done: "I coded a game"
+          }
+        },
+        {
+          id: "w5l3", title: "Meet the AI", icon: "🧠",
+          missions: [
+            {
+              id: "m1", type: "watch", title: "What is AI?", e: ["Explore", "Exchange"],
+              video: null,
+              cards: [
+                { pic: "🤖", text: "AI stands for Artificial Intelligence. It's software that learns from examples, instead of being told every step." },
+                { pic: "🖼️🔍", text: "AI learns by finding patterns in lots and lots of examples." },
+                { pic: "⚖️", text: "If the examples are one-sided, the AI learns the wrong thing. This is called BIAS." },
+                { pic: "💬", text: "Chatbots use AI to write answers. They can sound sure and still be wrong, or even make things up." },
+                { pic: "🎭", text: "AI can make fake photos, voices and videos called deepfakes. If something looks shocking, check it." },
+                { pic: "🔒", text: "Never tell a chatbot your address, your school or your passwords. Tell an adult if something feels wrong." }
+              ],
+              questions: [
+                { q: "AI learns by...", a: "Finding patterns in lots of examples", w: ["Guessing randomly", "Reading your mind", "Asking a teacher every time"], hint: "Think about examples." },
+                { q: "A chatbot tells you a fact. You should...", a: "Check it somewhere you trust", w: ["Believe it, AI is never wrong", "Share it straight away", "Ask it for your password"], hint: "AI can sound sure and still be wrong." },
+                { q: "A deepfake is...", a: "A fake photo, video or voice made with AI", w: ["A very deep swimming pool", "A type of password", "A real news story"], hint: "Fake, made with AI." }
+              ]
+            },
+            {
+              id: "m2", type: "train", title: "Teach the robot", e: ["Explore", "Evaluate"],
+              prompt: "Robo is an AI that is learning what fruit is. Test it, then teach it better.",
+              yes: "Fruit", no: "Not fruit",
+              items: [
+                { id: "apple", pic: "🍎", name: "Red apple", colour: "red", label: true },
+                { id: "straw", pic: "🍓", name: "Strawberry", colour: "red", label: true },
+                { id: "cherry", pic: "🍒", name: "Cherries", colour: "red", label: true },
+                { id: "broc", pic: "🥦", name: "Broccoli", colour: "green", label: false },
+                { id: "bread", pic: "🍞", name: "Bread", colour: "brown", label: false },
+                { id: "gapple", pic: "🍏", name: "Green apple", colour: "green", label: true },
+                { id: "banana", pic: "🍌", name: "Banana", colour: "yellow", label: true },
+                { id: "lemon", pic: "🍋", name: "Lemon", colour: "yellow", label: true },
+                { id: "potato", pic: "🥔", name: "Potato", colour: "brown", label: false },
+                { id: "pear", pic: "🍐", name: "Pear", colour: "green", label: true },
+                { id: "kiwi", pic: "🥝", name: "Kiwi", colour: "green", label: true },
+                { id: "pine", pic: "🍍", name: "Pineapple", colour: "yellow", label: true },
+                { id: "apple2", pic: "🍎", name: "Another red apple", colour: "red", label: true },
+                { id: "straw2", pic: "🍓", name: "More strawberries", colour: "red", label: true }
+              ],
+              start: ["apple", "straw", "cherry", "broc", "bread"],
+              test: ["gapple", "banana", "lemon", "potato"],
+              options: ["apple2", "pear", "straw2", "pine", "kiwi"],
+              introSay: "Hi! I'm Robo. I learned what fruit is from these examples. Test me!",
+              firstSay: "Oops! I only ever saw red fruit, so I decided fruit has to be red.",
+              winSay: "I get it now! Fruit can be any colour. Thanks for the better examples.",
+              addPrompt: "Teach Robo: tap the examples you think will help it most.",
+              hint: "Robo needs to see fruit that isn't red. Try green and yellow fruit."
+            },
+            {
+              id: "m3", type: "spot", title: "Check the chatbot", e: ["Evaluate", "Exchange"], frame: "chat", found: "🚩 Problems found",
+              prompt: "This pretend chatbot sounds sure of itself. Find the problems.",
+              tip: "It's pretend, so you can't break anything. {Tap} each part that's wrong or unsafe.",
+              win: "Great checking! AI is useful, but you're the boss of the facts.",
+              flags: [
+                { id: "big", label: "Wrong fact", why: "The Earth is much bigger than the Moon. AI can sound sure and still be wrong." },
+                { id: "moons", label: "Made-up fact", why: "The Earth only has one Moon. Check facts in a book or on a trusted website." },
+                { id: "date", label: "Wrong date", why: "People first walked on the Moon in 1969, not 2019." },
+                { id: "source", label: "Fake source", why: "AI sometimes makes up websites that don't exist. Check a link is real before you trust it." },
+                { id: "address", label: "Asks for personal info", why: "Never give a chatbot your address, school or passwords." }
+              ],
+              parts: [
+                { role: "you", text: "You: Tell me some facts about the Moon." },
+                { role: "bot", text: "AI: The Moon goes round the Earth." },
+                { role: "bot", text: "AI: The Moon is bigger than the Earth.", flag: "big" },
+                { role: "bot", text: "AI: The Earth has 10 moons.", flag: "moons" },
+                { role: "bot", text: "AI: The Moon has no air, so astronauts need space suits." },
+                { role: "bot", text: "AI: People first walked on the Moon in 2019.", flag: "date" },
+                { role: "bot", text: "AI: Source: www.real-moon-facts-100-percent.com", flag: "source" },
+                { role: "bot", text: "AI: Tell me your home address and I'll post you a Moon poster!", flag: "address" },
+                { role: "bot", text: "AI: Do you want some more space facts?" }
+              ],
+              counts: { chilled: 3, normal: 4, spicy: 5 }
+            }
+          ],
+          side: {
+            id: "side", type: "sort", title: "AI or not AI?", e: ["Explore", "Evaluate"],
+            prompt: "Does it use AI?",
+            hint: "AI learns from examples to make guesses. A machine that just does one fixed job doesn't need AI.",
+            buckets: [
+              { id: "ai", label: "Uses AI", pic: "🤖", sub: "learns from examples" },
+              { id: "no", label: "No AI", pic: "🚫", sub: "does one fixed job" }
+            ],
+            cards: [
+              { t: "Music app that suggests songs", pic: "🎵", b: "ai" }, { t: "Calculator", pic: "🧮", b: "no" },
+              { t: "Face unlock on a phone", pic: "📱", b: "ai" }, { t: "Torch", pic: "🔦", b: "no" },
+              { t: "Chatbot", pic: "💬", b: "ai" }, { t: "Light switch", pic: "💡", b: "no" },
+              { t: "Email spam filter", pic: "📧", b: "ai" }, { t: "Paper map", pic: "🗺️", b: "no" },
+              { t: "Self-driving car", pic: "🚗", b: "ai" }, { t: "Pencil", pic: "✏️", b: "no" },
+              { t: "Photo app that finds pictures of your dog", pic: "🐶", b: "ai" }, { t: "Kettle", pic: "☕", b: "no" }
+            ],
+            counts: { chilled: 6, normal: 8, spicy: 12 }
+          }
+        },
+        {
+          id: "w5boss", title: "Bot Boss", icon: "🤖", boss: true,
+          bossName: "The Bot",
+          missions: [
+            {
+              id: "m1", type: "boss", title: "Beat The Bot", e: ["Explore", "Evaluate"],
+              counts: { chilled: 6, normal: 9, spicy: 12 },
+              questions: [
+                { q: "An algorithm is...", a: "A list of steps to do a job", w: ["A type of robot", "A computer screen", "A video game"], hint: "Like a recipe." },
+                { q: "A mistake in code is called a...", a: "Bug", w: ["Loop", "Mouse", "Pixel"], hint: "It's also an insect." },
+                { q: "Finding and fixing mistakes in code is called...", a: "Debugging", w: ["Looping", "Saving", "Printing"], hint: "Getting the bugs out." },
+                { q: "A loop...", a: "Repeats some steps", w: ["Deletes some steps", "Stops the computer", "Turns the screen off"], hint: "Round and round." },
+                { q: "A computer follows code...", a: "Exactly as it's written", w: ["However it feels like", "Only on Mondays", "Backwards"], hint: "It can't guess what you meant." },
+                { q: "AI stands for...", a: "Artificial Intelligence", w: ["Automatic Internet", "Animal Instinct", "Amazing Ideas"], hint: "Artificial means made by people." },
+                { q: "AI learns by...", a: "Finding patterns in lots of examples", w: ["Guessing randomly", "Reading your mind", "Asking a teacher every time"], hint: "Think about Robo." },
+                { q: "A chatbot tells you a fact. You should...", a: "Check it somewhere you trust", w: ["Believe it straight away", "Share it with everyone", "Give it your password"], hint: "AI can be wrong." },
+                { q: "A chatbot asks for your home address. You...", a: "Don't give it", w: ["Type it in", "Give your school instead", "Give a friend's address"], hint: "Personal info stays private." },
+                { q: "A deepfake is...", a: "A fake photo, video or voice made with AI", w: ["A very deep swimming pool", "A type of virus", "A real photo"], hint: "Fake, made with AI." },
+                { q: "Robo only saw red fruit, so it thinks green apples aren't fruit. This is called...", a: "Bias", w: ["A loop", "A virus", "A firewall"], hint: "One-sided examples.", spicy: true },
+                { q: "Repeat 3 times: forward 1 square. How many squares does the robot move?", a: "3", w: ["1", "6", "0"], hint: "1 square, 3 times.", spicy: true },
+                { q: "Before you share a picture made with AI, it's fair to...", a: "Say it was made with AI", w: ["Say you drew it yourself", "Say it's a real photo", "Sell it as your own work"], hint: "Be honest about how it was made.", spicy: true }
               ]
             }
           ]

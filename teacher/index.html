@@ -76,7 +76,8 @@
     <div class="card"><strong>No fail screens.</strong> Wrong answers show a hint and pupils try again. Stars are never taken away.</div>
     <div class="card"><strong>Fix-it round.</strong> After the boss, pupils answer again the questions they got wrong anywhere in the world (up to 10). Fixing them earns the badge and opens the next world.</div>
     <div class="card"><strong>Certificates.</strong> At the end of each world pupils type their name on a certificate, then download it, save it, and print it or email it to themselves. Level Up doesn't save the name.</div>
-    <div class="card"><strong>Worlds 3 and 4 are hands-on.</strong> Pupils fix photos, make and save their own poster, storyboard a short video, and work in a practice spreadsheet that really calculates: formulas, sorting, charts and fill down. Finishing World 4 opens the KS4 secret world for that pupil.</div>
+    <div class="card"><strong>Worlds 3 to 5 are hands-on.</strong> Pupils fix photos, make and save their own poster, storyboard a short video and work in a practice spreadsheet that really calculates. World 5 adds block coding (a robot maze) and a game where pupils teach a pretend AI and see how one-sided examples cause bias. Finishing World 5 opens the KS4 secret world for that pupil.</div>
+    <div class="card"><strong>Robot Run warm-up.</strong> The robot maze is also in the 🏃 warm-ups from day one, so every pupil tries coding even if they never reach World 5.</div>
     <div class="card"><strong>Shuffled every time.</strong> Questions and answers come in a different order on every go, so copying a neighbour doesn't work.</div>
   </div>
 
@@ -102,11 +103,11 @@
   <p>A skill point is awarded for finishing each task within a time limit (15 to 30 seconds). The summary card on the results screen is for you: copy it into the class tracker.</p>
 
   <h2 id="map">Journey and CCEA mapping</h2>
-  <p>Each mission is tagged with the CCEA Using ICT "E" it gives evidence for. Badges are named after units of the OCN NI Level 1 Award in Information Technology Applications.</p>
+  <p>Each mission is tagged with the CCEA Using ICT "E" it gives evidence for. Badges in Worlds 1 to 4 are named after units of the OCN NI Level 1 Award in Information Technology Applications. World 5's badge is the AQA Unit Award Scheme unit Coding and programming.</p>
   <div id="journey"></div>
 
   <h2 id="career">Career Mode: a real job in real software</h2>
-  <p>Each world has a Career Mode job done in real software: Word, PowerPoint, Adobe Express and Excel. It opens when the pupil beats that world's boss, or straight away on a laptop where you've unlocked every level. Pupils tick each step and their ticks are saved, so a job can run over two lessons. The last step is always showing you the work, so mark it in the tracker when you've seen it. Expert and Elite pupils get 2 extra steps.</p>
+  <p>Each world has a Career Mode job done in real software: Word, PowerPoint, Adobe Express, Excel, and Adobe Express's AI image tool in World 5. It opens when the pupil beats that world's boss, or straight away on a laptop where you've unlocked every level. Pupils tick each step and their ticks are saved, so a job can run over two lessons. The last step is always showing you the work, so mark it in the tracker when you've seen it. Expert and Elite pupils get 2 extra steps.</p>
   <div id="career-list"></div>
 
   <h2 id="scripts">Voiceover scripts</h2>
@@ -132,12 +133,12 @@
 </main>
 <footer>Level Up © 2026 Declan Duddy. All rights reserved.</footer>
 
-<script src="../assets/js/content.js?v=8"></script>
+<script src="../assets/js/content.js?v=9"></script>
 <script>
 (function () {
   var C = window.LU_CONTENT;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  var typeNames = { watch: "Watch", quiz: "Quiz", sort: "Sort", label: "Label", match: "Match", practical: "Practical", keys: "Shortcut keys", boss: "Boss quiz", spot: "Spot the mistakes", edit: "Photo editor", poster: "Make a poster", order: "Put in order", sheet: "Spreadsheet" };
+  var typeNames = { watch: "Watch", quiz: "Quiz", sort: "Sort", label: "Label", match: "Match", practical: "Practical", keys: "Shortcut keys", boss: "Boss quiz", spot: "Spot the mistakes", edit: "Photo editor", poster: "Make a poster", order: "Put in order", sheet: "Spreadsheet", code: "Code the robot", train: "Teach the AI" };
 
   // Codes
   var ct = document.getElementById("code-table");
@@ -154,7 +155,7 @@
   // Journey
   var j = document.getElementById("journey");
   C.worlds.forEach(function (w) {
-    var h = "<h3><span class='emoji'>" + w.icon + "</span> World " + w.num + ": " + esc(w.name) + " <span class='tag'>OCN unit: " + esc(w.ocn) + "</span></h3>";
+    var h = "<h3><span class='emoji'>" + w.icon + "</span> World " + w.num + ": " + esc(w.name) + " <span class='tag'>" + esc(w.body || "OCN NI") + " unit: " + esc(w.ocn) + "</span></h3>";
     if (!w.levels.length) { j.insertAdjacentHTML("beforeend", h + "<p>Coming soon. " + esc(w.intro) + "</p>"); return; }
     var rows = "<table><tr><th>Level</th><th>Mission</th><th>Type</th><th>CCEA Using ICT</th></tr>";
     w.levels.forEach(function (lv) {
@@ -178,7 +179,8 @@
     if (!c) return;
     cl.insertAdjacentHTML("beforeend", "<h3><span class='emoji'>" + c.icon + "</span> World " + w.num + ": " + esc(c.title) + " <span class='tag'>" + esc(c.app) + "</span></h3>" +
       "<p>" + esc(c.brief) + "</p><ol>" + c.steps.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "<li>Show your teacher what you made.</li></ol>" +
-      (c.stretch ? "<p><strong>Expert and Elite extras:</strong> " + c.stretch.map(esc).join(" ") + "</p>" : ""));
+      (c.stretch ? "<p><strong>Expert and Elite extras:</strong> " + c.stretch.map(esc).join(" ") + "</p>" : "") +
+      (c.teacherNote ? "<p class='small'><strong>Before the lesson:</strong> " + esc(c.teacherNote) + "</p>" : ""));
   });
 
   // Voiceover scripts

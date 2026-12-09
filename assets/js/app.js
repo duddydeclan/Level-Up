@@ -17,7 +17,7 @@
     return {
       v: 1, character: null, difficulty: "normal", sound: true, autoRead: false,
       startLine: null, levels: {}, bosses: {}, unlockedWorld: 0, ks4: false,
-      teacherOpen: false, skipped: {}, mistakes: {}, reviewDone: {}, certs: {}, career: {}, best: { typing: 0, targets: 0, words: 0 }
+      teacherOpen: false, skipped: {}, mistakes: {}, reviewDone: {}, certs: {}, career: {}, best: { typing: 0, targets: 0, words: 0, robot: 0 }
     };
   }
   function loadState() {
@@ -27,7 +27,7 @@
       if (raw) {
         var saved = JSON.parse(raw);
         for (var k in saved) s[k] = saved[k];
-        s.best = Object.assign({ typing: 0, targets: 0, words: 0 }, saved.best || {});
+        s.best = Object.assign({ typing: 0, targets: 0, words: 0, robot: 0 }, saved.best || {});
         ["mistakes", "reviewDone", "certs", "skipped", "career"].forEach(function (k) { if (!s[k] || typeof s[k] !== "object") s[k] = {}; });
       }
       localStorage.setItem("levelup-probe", "1");
@@ -1051,7 +1051,7 @@
       el("div", { class: "badge-card" },
         el("p", { class: "kicker" }, first ? "New badge" : "Badge"),
         el("h2", null, "🏅 " + w.ocn),
-        el("p", null, "This is the name of a real OCN unit you could study at KS4. You've already had a go at it.")),
+        el("p", null, "This is the name of a real " + (w.body || "OCN NI") + " unit you could study. You've already had a go at it.")),
       nextW ? el("p", { class: "lead" }, nextW.levels.length ? "World " + nextW.num + ": " + nextW.name + " is now open!" : "World " + nextW.num + ": " + nextW.name + " opens soon. Your teacher will tell you when.") :
         el("div", { class: "banner good" }, "🎓 You've finished every world!" + (ks4Now ? " The KS4 secret world is now open on the map." : "")),
       el("div", { class: "row center" },
@@ -1625,8 +1625,9 @@
     var fb = feedbackEl();
     var counter = el("p", { class: "spot-count" });
     var finishRow = el("div", { class: "row center" });
-    function setCount() { counter.textContent = "🚩 Red flags found: " + nFound + " of " + need; }
-    var poster = ms.frame === "poster";
+    function setCount() { counter.textContent = (ms.found || "🚩 Red flags found") + ": " + nFound + " of " + need; }
+    var frame = ms.frame || "web", poster = frame !== "web";
+    var FRAME_LABEL = { web: "Pretend web page", poster: "Pretend poster", chat: "Pretend AI chat", code: "Pretend program" };
     var bar = el("div", { class: "mock-bar" }, el("span", { class: "mock-dots", "aria-hidden": "true" }, "● ● ●"));
     var body = el("div", { class: "mock-body" });
     ms.parts.forEach(function (p) {
@@ -1653,9 +1654,9 @@
       (p.role === "url" && !poster ? bar : body).appendChild(b);
     });
     root.appendChild(el("div", { class: "task-head" }, el("h2", { class: "q-text" }, ms.prompt), sayBtn(ms.prompt)));
-    root.appendChild(el("p", { class: "tip" }, poster ? "Look closely. " + tapWord(true) + " the parts that are wrong." : "It's pretend, so it's safe to " + tapWord(false) + " anything. " + tapWord(true) + " the parts that look wrong."));
+    root.appendChild(el("p", { class: "tip" }, ms.tip ? ms.tip.replace("{Tap}", tapWord(true)) : poster ? "Look closely. " + tapWord(true) + " the parts that are wrong." : "It's pretend, so it's safe to " + tapWord(false) + " anything. " + tapWord(true) + " the parts that look wrong."));
     root.appendChild(counter);
-    root.appendChild(el("div", { class: "mock" + (poster ? " poster" : ""), role: "group", "aria-label": poster ? "Pretend poster" : "Pretend web page" }, poster ? null : bar, body));
+    root.appendChild(el("div", { class: "mock" + (poster ? " " + frame : ""), role: "group", "aria-label": FRAME_LABEL[frame] || "Pretend page" }, poster ? null : bar, body));
     root.appendChild(fb);
     root.appendChild(finishRow);
     setCount();
@@ -2384,6 +2385,259 @@
     startTask();
   };
 
+  /* ---------- Code the robot: build blocks, run them, debug them ---------- */
+  var FACE = { up: 0, right: 1, down: 2, left: 3 };
+  var STEP = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  var CMDS = { F: { icon: "⬆️", label: "Forward" }, L: { icon: "↩️", label: "Turn left" }, R: { icon: "↪️", label: "Turn right" } };
+  function robotBoard(host, maze, onSolved) {
+    var rows = maze.rows, H = rows.length, W = rows[0].length, start = null, goal = null;
+    rows.forEach(function (row, y) {
+      for (var x = 0; x < W; x++) {
+        if (row[x] === "S") start = { x: x, y: y };
+        if (row[x] === "G") goal = { x: x, y: y };
+      }
+    });
+    var prog = [], reps = 1, running = false, solved = false, fails = 0;
+    function home() { return { x: start.x, y: start.y, d: FACE[maze.face || "right"] }; }
+    var bot = home();
+    var fb = feedbackEl();
+    var board = el("div", { class: "rb-grid", role: "img", "aria-label": "Maze. Get the robot to the battery.", style: "grid-template-columns:repeat(" + W + ",1fr);max-width:" + (W * 66) + "px" });
+    var progEl = el("div", { class: "rb-prog", "aria-label": "Your code" });
+    var countEl = el("span", { class: "rb-count" });
+    function wall(x, y) { return x < 0 || y < 0 || x >= W || y >= H || rows[y][x] === "#"; }
+    function drawBoard(crash) {
+      board.innerHTML = "";
+      for (var y = 0; y < H; y++) {
+        for (var x = 0; x < W; x++) {
+          var ch = rows[y][x], here = bot.x === x && bot.y === y;
+          var cell = el("div", { class: "rb-cell" + (ch === "#" ? " wall" : "") + (ch === "G" ? " goal" : "") + (here && crash ? " crash" : "") });
+          if (ch === "#") cell.appendChild(el("span", { class: "emoji" }, "🧱"));
+          else if (here) cell.appendChild(el("span", { class: "rb-bot" }, el("span", { class: "emoji" }, ch === "G" ? "⚡" : "🤖"),
+            el("span", { class: "rb-face", style: "transform:rotate(" + (bot.d * 90) + "deg)" }, "▲")));
+          else if (ch === "G") cell.appendChild(el("span", { class: "emoji" }, "🔋"));
+          else if (ch === "S") cell.appendChild(el("span", { class: "rb-start" }, "start"));
+          board.appendChild(cell);
+        }
+      }
+    }
+    function drawProg(now, bad) {
+      progEl.innerHTML = "";
+      if (!prog.length) progEl.appendChild(el("span", { class: "rb-empty" }, tapWord(true) + " the blocks below to build your code."));
+      prog.forEach(function (c, k) {
+        var b = el("button", { class: "rb-block" + (k === now ? " now" : "") + (k === bad ? " bad" : ""), type: "button", "aria-label": "Block " + (k + 1) + ": " + CMDS[c].label + ". " + tapWord(true) + " to remove it." },
+          el("span", { class: "rb-n" }, String(k + 1)), el("span", { class: "emoji" }, CMDS[c].icon), el("span", null, CMDS[c].label));
+        b.addEventListener("click", function () {
+          if (running || solved) return;
+          prog.splice(k, 1); sfx("soft"); bot = home(); drawBoard(); drawProg();
+        });
+        progEl.appendChild(b);
+      });
+      countEl.textContent = prog.length + (maze.max ? " of " + maze.max : "") + (prog.length === 1 ? " block" : " blocks");
+    }
+    var palette = el("div", { class: "rb-palette" });
+    ["F", "L", "R"].forEach(function (c) {
+      palette.appendChild(el("button", { class: "btn rb-add", type: "button", onclick: function () {
+        if (running || solved) return;
+        if (maze.max && prog.length >= maze.max) { sfx("soft"); setFb(fb, "hint", "Only " + maze.max + " blocks allowed here. Use Repeat to do more with less."); return; }
+        prog.push(c); sfx("pop"); bot = home(); drawBoard(); drawProg(); setFb(fb, "", "");
+      } }, el("span", { class: "emoji" }, CMDS[c].icon), " " + CMDS[c].label));
+    });
+    var repOut = el("span", { class: "tool-val" }, "1");
+    var repeat = maze.loop ? el("div", { class: "tool-group rb-repeat" }, el("span", { class: "tool-label" }, "🔁 Repeat my code"),
+      el("button", { class: "btn small", type: "button", "aria-label": "Fewer times", onclick: function () { if (running || solved) return; reps = Math.max(1, reps - 1); repOut.textContent = reps; sfx("pop"); } }, "−"),
+      repOut,
+      el("button", { class: "btn small", type: "button", "aria-label": "More times", onclick: function () { if (running || solved) return; reps = Math.min(8, reps + 1); repOut.textContent = reps; sfx("pop"); } }, "+"),
+      el("span", { class: "tool-label" }, "times")) : null;
+    var runBtn = el("button", { class: "btn big lime", type: "button" }, "▶ Run");
+    var clearBtn = el("button", { class: "btn ghost", type: "button" }, "🗑️ Clear");
+    clearBtn.addEventListener("click", function () { if (running || solved) return; prog = []; bot = home(); drawBoard(); drawProg(); setFb(fb, "", ""); });
+    function tip() { return fails >= 2 && maze.hint ? " Hint: " + maze.hint : ""; }
+    runBtn.addEventListener("click", function () {
+      if (running || solved) return;
+      if (!prog.length) { sfx("soft"); setFb(fb, "hint", "Add some blocks first."); return; }
+      running = true; bot = home(); drawBoard(); drawProg();
+      var seq = [];
+      for (var r = 0; r < reps; r++) prog.forEach(function (c, k) { seq.push(k); });
+      var s = 0;
+      setFb(fb, "neutral", "Running your code...");
+      var timer = setInterval(function () {
+        if (!document.body.contains(board)) { clearInterval(timer); return; }
+        if (s >= seq.length) {
+          clearInterval(timer); running = false; fails++; sfx("soft");
+          setFb(fb, "hint", "The robot stopped before the battery. Add more blocks, or fix the ones you have." + tip());
+          return;
+        }
+        var k = seq[s++], c = prog[k];
+        if (c === "L") bot.d = (bot.d + 3) % 4;
+        else if (c === "R") bot.d = (bot.d + 1) % 4;
+        else {
+          var nx = bot.x + STEP[bot.d][0], ny = bot.y + STEP[bot.d][1];
+          if (wall(nx, ny)) {
+            clearInterval(timer); running = false; fails++; sfx("soft");
+            drawBoard(true); drawProg(k, k);
+            board.classList.remove("shake"); void board.offsetWidth; board.classList.add("shake");
+            setFb(fb, "hint", "💥 Bump! Block " + (k + 1) + " sent the robot into a wall. Find the bug, fix it and run it again." + tip());
+            return;
+          }
+          bot.x = nx; bot.y = ny;
+        }
+        drawBoard(); drawProg(k);
+        if (bot.x === goal.x && bot.y === goal.y) {
+          clearInterval(timer); running = false; solved = true; sfx("good");
+          drawProg();
+          setFb(fb, "good", "🔋 Charged! Your code works." + (reps > 1 ? " Your loop did the hard work." : ""));
+          onSolved(prog.length, reps);
+        }
+      }, 420);
+    });
+    drawBoard(); drawProg();
+    add(host, el("div", { class: "rb-wrap" },
+      el("div", { class: "rb-left" }, board),
+      el("div", { class: "rb-right" },
+        el("div", { class: "rb-head" }, el("strong", null, "💻 Your code"), countEl),
+        progEl, palette, repeat,
+        el("div", { class: "row center" }, runBtn, clearBtn))));
+    host.appendChild(fb);
+  }
+  ENGINES.code = function (root, ms, done) {
+    var mazes = ms.mazes.slice(0, countFor(ms.counts, ms.mazes.length));
+    var i = 0;
+    var prog = el("p", { class: "spot-count" }), head = el("div"), host = el("div"), nextRow = el("div", { class: "row center" });
+    function start() {
+      var m = mazes[i], ask = m.ask || ms.prompt;
+      host.innerHTML = ""; nextRow.innerHTML = ""; head.innerHTML = "";
+      prog.textContent = "🤖 Maze " + (i + 1) + " of " + mazes.length;
+      add(head, el("div", { class: "task-head" }, el("h2", { class: "q-text" }, ask), sayBtn(ask)));
+      robotBoard(host, m, function () {
+        var last = i >= mazes.length - 1;
+        nextRow.appendChild(el("button", { class: "btn big lime", type: "button", onclick: last ? done : function () { i++; start(); } }, last ? "Finish ✅" : "Next maze ▶"));
+      });
+    }
+    root.appendChild(el("p", { class: "tip" }, "Build your code, then press Run. " + tapWord(true) + " a block to remove it. If it goes wrong, find the bug and try again."));
+    add(root, [prog, head, host, nextRow]);
+    start();
+  };
+  function robotRun() {
+    var mazes = C.robotRun || [], i = 0;
+    var prog = el("p", { class: "spot-count" }), host = el("div"), nextRow = el("div", { class: "row center" });
+    function start() {
+      host.innerHTML = ""; nextRow.innerHTML = "";
+      prog.textContent = "🤖 Maze " + (i + 1) + " of " + mazes.length + " · Best: " + (S.best.robot || 0);
+      robotBoard(host, mazes[i], function () {
+        if (i + 1 > (S.best.robot || 0)) { S.best.robot = i + 1; save(); toast("🏆 New best: " + (i + 1) + (i ? " mazes" : " maze")); }
+        prog.textContent = "🤖 Maze " + (i + 1) + " of " + mazes.length + " · Best: " + (S.best.robot || 0);
+        if (i < mazes.length - 1) nextRow.appendChild(el("button", { class: "btn big lime", type: "button", onclick: function () { i++; start(); } }, "Next maze ▶"));
+        else { confetti(80); nextRow.appendChild(el("div", { class: "banner good" }, "🏆 You beat every maze! You're a real coder.")); }
+      });
+    }
+    mount(el("div", { class: "map-screen" }, topbar(), el("main", { class: "player" },
+      el("div", { class: "player-head" },
+        el("button", { class: "btn ghost small", type: "button", onclick: function () { goMap(); warmupMenu(); } }, "← Warm-ups"),
+        el("div", { class: "ptitle" }, el("p", { class: "kicker" }, "🏃 Warm-up"), el("h1", null, "Robot Run")),
+        el("span", { class: "spacer" })),
+      el("div", { class: "stage" },
+        el("p", { class: "tip" }, "Code the robot to its battery. Each maze is a bit harder. How far can you get?"),
+        prog, host, nextRow),
+      footer())));
+    start();
+  }
+
+  /* ---------- Teach the AI: it learns from examples, so better examples make a better AI ---------- */
+  ENGINES.train = function (root, ms, done) {
+    var items = {};
+    ms.items.forEach(function (it) { items[it.id] = it; });
+    var train = ms.start.slice(), added = {}, tests = 0, best = -1, won = false;
+    var fb = feedbackEl();
+    var robo = el("div", { class: "robo-say", "aria-live": "polite" });
+    var panel = el("div", { class: "train-panel" });
+    var results = el("div", { class: "train-results" });
+    var optsEl = el("div", { class: "train-opts" });
+    var finishRow = el("div", { class: "row center" });
+    function guess(it) {
+      var yes = 0, no = 0;
+      train.forEach(function (id) { var t = items[id]; if (t.colour === it.colour) { if (t.label) yes++; else no++; } });
+      return yes > no ? true : no > yes ? false : null;
+    }
+    function say(t) { robo.innerHTML = ""; add(robo, [el("span", { class: "emoji robo-face" }, "🤖"), el("span", { class: "robo-text" }, t)]); }
+    function name(label) { return (label ? ms.yes : ms.no).toLowerCase(); }
+    function drawPanel() {
+      panel.innerHTML = "";
+      [[true, ms.yes], [false, ms.no]].forEach(function (pair) {
+        var row = el("div", { class: "train-row" }, el("span", { class: "train-label" }, pair[1]));
+        train.filter(function (id) { return items[id].label === pair[0]; }).forEach(function (id) {
+          var it = items[id];
+          row.appendChild(el("span", { class: "train-item" + (added[id] ? " new" : ""), title: it.name },
+            el("span", { class: "emoji" }, it.pic), el("span", { class: "train-col" }, it.colour)));
+        });
+        panel.appendChild(row);
+      });
+    }
+    var testBtn = el("button", { class: "btn big yellow", type: "button" }, "🧪 Test Robo");
+    testBtn.addEventListener("click", function () {
+      if (won) return;
+      tests++;
+      results.innerHTML = "";
+      var right = 0;
+      ms.test.forEach(function (id) {
+        var it = items[id], g = guess(it), ok = g === it.label;
+        if (ok) right++;
+        results.appendChild(el("div", { class: "train-res " + (ok ? "ok" : "bad") },
+          el("span", { class: "emoji" }, it.pic),
+          el("span", { class: "train-name" }, it.name),
+          el("span", { class: "train-guess" }, "Robo says: " + (g === null ? "Not sure 🤷" : g ? ms.yes : ms.no)),
+          el("span", { class: "emoji" }, ok ? "✅" : "❌")));
+      });
+      var n = ms.test.length;
+      if (right === n) {
+        won = true; sfx("win"); confetti(40);
+        say(ms.winSay);
+        setFb(fb, "good", "Robo got " + right + " out of " + n + "! Better examples make a better AI.");
+        testBtn.disabled = true; optsEl.classList.add("done");
+        finishRow.appendChild(el("button", { class: "btn big lime", type: "button", onclick: done }, "Finish ✅"));
+      } else if (tests === 1) {
+        sfx("soft"); say(ms.firstSay);
+        setFb(fb, "hint", "Robo got " + right + " out of " + n + ". Look at the examples it learned from. Can you see why?");
+        showOpts();
+      } else {
+        sfx("pop");
+        say(right > best ? "I'm getting better! Teach me some more." : "Hmm, that didn't help me much.");
+        setFb(fb, "hint", "Robo got " + right + " out of " + n + ". " + (tests >= 3 ? ms.hint : "Keep teaching it, then test again."));
+      }
+      best = Math.max(best, right);
+      if (!won) testBtn.textContent = "🧪 Test Robo again";
+    });
+    function showOpts() {
+      optsEl.innerHTML = "";
+      optsEl.appendChild(el("h2", { class: "q-text" }, ms.addPrompt));
+      var grid = el("div", { class: "order-tray" });
+      ms.options.forEach(function (id) {
+        var it = items[id];
+        var b = el("button", { class: "order-card", type: "button" }, el("span", { class: "emoji" }, it.pic), el("span", null, it.name + " (" + it.colour + ")"));
+        b.addEventListener("click", function () {
+          if (added[id] || won) return;
+          added[id] = true; train.push(id); b.disabled = true; b.classList.add("used");
+          sfx("pop"); drawPanel();
+          var known = ms.start.some(function (sid) { return items[sid].colour === it.colour && items[sid].label === it.label; });
+          say(known ? "I already know " + it.colour + " " + name(it.label) + ". Show me something different!" : "Ooh, " + it.colour + " " + name(it.label) + "? I didn't know that!");
+          setFb(fb, "neutral", "Added to Robo's examples. Test it again when you're ready.");
+        });
+        grid.appendChild(b);
+      });
+      optsEl.appendChild(grid);
+    }
+    root.appendChild(el("div", { class: "task-head" }, el("h2", { class: "q-text" }, ms.prompt), sayBtn(ms.prompt)));
+    root.appendChild(robo);
+    root.appendChild(el("p", { class: "train-title" }, "📚 What Robo learned from"));
+    root.appendChild(panel);
+    root.appendChild(el("div", { class: "row center" }, testBtn));
+    root.appendChild(results);
+    root.appendChild(optsEl);
+    root.appendChild(fb);
+    root.appendChild(finishRow);
+    say(ms.introSay);
+    drawPanel();
+  };
+
   /* On-screen keyboard for phones and tablets. Ctrl is sticky: tap Ctrl, then the letter.
      Holding Ctrl with one finger and tapping the letter with another works too. */
   function virtualKeyboard(onCombo, onBare) {
@@ -2491,7 +2745,9 @@
         el("button", { class: "warm-card", type: "button", onclick: function () { m.close(); targetGame(); } },
           el("span", { class: "emoji big" }, "🎯"), el("strong", null, "Target Hunt"), el("span", { class: "small" }, "Best: " + (S.best.targets ? S.best.targets + " seconds" : "none yet"))),
         el("button", { class: "warm-card", type: "button", onclick: function () { m.close(); wordGame(); } },
-          el("span", { class: "emoji big" }, "🔤"), el("strong", null, "Word Up"), el("span", { class: "small" }, "Best streak: " + (S.best.words || 0) + " words"))),
+          el("span", { class: "emoji big" }, "🔤"), el("strong", null, "Word Up"), el("span", { class: "small" }, "Best streak: " + (S.best.words || 0) + " words")),
+        el("button", { class: "warm-card", type: "button", onclick: function () { m.close(); robotRun(); } },
+          el("span", { class: "emoji big" }, "🤖"), el("strong", null, "Robot Run"), el("span", { class: "small" }, "Best: " + (S.best.robot || 0) + " mazes"))),
       el("div", { class: "row end" }, el("button", { class: "btn ghost", type: "button", onclick: function () { m.close(); } }, "Close"))));
   }
 

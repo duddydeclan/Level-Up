@@ -624,3 +624,68 @@ h2{font-weight:900;line-height:1.2}
 .screen.career .steps{margin-bottom:14px}
 .type-input.type-answer{font-size:28px;max-width:440px}
 .type-input.right{border-color:var(--lime);box-shadow:0 0 0 4px rgba(124,255,107,.3)}
+
+/* ---------- Code the robot ---------- */
+.rb-wrap{display:grid;grid-template-columns:minmax(220px,auto) 1fr;gap:20px;align-items:start;max-width:980px;margin:0 auto}
+.rb-grid{display:grid;gap:4px;background:var(--bg2);padding:8px;border-radius:16px;border:3px solid var(--edge);width:100%}
+.rb-cell{aspect-ratio:1;border-radius:10px;background:#2b2370;display:grid;place-items:center;font-size:clamp(22px,4.4vw,34px);position:relative}
+.rb-cell.wall{background:#3a2f7a}
+.rb-cell.goal{background:#24305a;box-shadow:inset 0 0 0 3px var(--lime)}
+.rb-cell.crash{background:#5a1e2e}
+.rb-start{font-size:11px;font-weight:900;color:var(--muted);text-transform:uppercase}
+.rb-bot{position:relative;display:grid;place-items:center}
+.rb-face{position:absolute;top:-14px;font-size:13px;color:var(--yellow);transition:transform .2s;line-height:1}
+.rb-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.rb-count{color:var(--muted);font-weight:800;font-size:16px}
+.rb-prog{display:flex;flex-wrap:wrap;gap:8px;min-height:62px;background:var(--card);border:2px dashed var(--edge);border-radius:16px;padding:10px;margin-bottom:12px;align-content:flex-start}
+.rb-empty{color:var(--muted);font-size:16px}
+.rb-block{display:inline-flex;align-items:center;gap:6px;background:var(--cyan);color:var(--ink);border:0;border-radius:12px;padding:6px 10px;font-weight:800;font-size:16px;box-shadow:0 3px 0 var(--cyan-d)}
+.rb-block.now{background:var(--yellow);box-shadow:0 3px 0 var(--yellow-d)}
+.rb-block.bad{background:var(--red);color:#fff;box-shadow:0 3px 0 #a33}
+.rb-n{background:rgba(0,0,0,.15);border-radius:999px;padding:0 7px;font-size:13px}
+.rb-palette{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.rb-add{font-size:18px}
+.rb-repeat{margin-bottom:12px;justify-content:flex-start}
+
+/* ---------- Teach the AI ---------- */
+.robo-say{display:flex;align-items:center;gap:12px;max-width:700px;margin:6px auto 12px;background:var(--paper);color:var(--ink);border-radius:18px;padding:10px 16px;font-weight:800;font-size:19px}
+.robo-face{font-size:40px;flex:none}
+.train-title{font-weight:900;color:var(--yellow);text-align:center;margin:6px 0}
+.train-panel{display:grid;gap:8px;max-width:700px;margin:0 auto 12px}
+.train-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--card);border:2px solid var(--edge);border-radius:16px;padding:8px 12px}
+.train-label{font-weight:900;min-width:92px}
+.train-item{display:flex;flex-direction:column;align-items:center;background:var(--card2);border-radius:12px;padding:4px 8px;min-width:58px}
+.train-item .emoji{font-size:30px}
+.train-item.new{outline:3px solid var(--lime)}
+.train-col{font-size:13px;color:var(--muted);font-weight:800}
+.train-results{display:grid;gap:8px;max-width:700px;margin:12px auto}
+.train-res{display:grid;grid-template-columns:44px 1fr auto 34px;align-items:center;gap:10px;border-radius:14px;padding:8px 12px;font-weight:800;background:var(--card)}
+.train-res .emoji{font-size:28px}
+.train-res.ok{border:2px solid var(--lime)}
+.train-res.bad{border:2px solid var(--red)}
+.train-guess{color:var(--muted);font-size:16px}
+.train-opts{max-width:780px;margin:10px auto}
+.train-opts.done{opacity:.5;pointer-events:none}
+.order-card.used{opacity:.45}
+
+/* ---------- Spot frames: AI chat and code ---------- */
+.mock.chat{max-width:560px;background:#f7f7fb}
+.mock.chat .mock-body{gap:10px}
+.mock.chat .mock-part{width:auto;max-width:86%;border-radius:16px}
+.mock-you{align-self:flex-end;background:#d0ebff!important;text-align:right!important}
+.mock-bot{align-self:flex-start;background:#ece9ff}
+.mock.code{max-width:600px;background:#14102e;border-color:var(--cyan)}
+.mock.code .mock-part{color:#e8e6ff;font-family:Consolas,"Cascadia Mono","Courier New",monospace;font-size:17px}
+.mock.code .mock-part:hover{border-color:#3b3090}
+.mock.code .mock-part.flagged{background:#3a1030;color:#fff}
+.mock.code .mock-part.flagged::after{content:"🐞"}
+
+@media (max-width:720px){
+  .rb-wrap{grid-template-columns:1fr}
+  .rb-grid{margin:0 auto}
+  .rb-block{font-size:14px;padding:5px 8px}
+  .rb-add{font-size:16px;padding:10px 12px}
+  .train-res{grid-template-columns:36px 1fr 30px}
+  .train-guess{grid-column:2;font-size:14px}
+  .train-label{min-width:0;width:100%}
+}
