@@ -1564,10 +1564,69 @@ window.LU_CONTENT = {
     }
   ],
 
+  /* Progress reports: pupils' "Send my progress" emails go to this address.
+     Leave it empty and pupils type the address themselves, or set it per laptop in the teacher menu. */
+  teacherEmail: "",
+
   /* ---------------- KS4 secret world ---------------- */
   ks4: {
-    title: "Secret world: KS4",
-    intro: "At 14+ you could study the OCN NI Level 1 Award in Information Technology Applications. These are some of its real units. The ones you've already tried have a tick.",
+    title: "KS4 Taster",
+    intro: "This is what ICT could look like in Years 11 and 12. Try all 4 tasters to get your KS4 Ready certificate.",
+    unitsIntro: "These are real units of the OCN NI Level 1 Award in Information Technology Applications. The ones you've tried in Level Up have a tick.",
+    missions: [
+      {
+        id: "k1", icon: "🎓", type: "watch", title: "What's next at KS4?", e: ["Explore"],
+        video: null,
+        cards: [
+          { pic: "🎓", text: "In Years 11 and 12, called KS4, you can study ICT for a real qualification." },
+          { pic: "🏅", text: "Lots of schools offer an OCN NI award in IT. It's built from units, just like the badges you've earned in Level Up." },
+          { pic: "📁", text: "OCN units don't have a big exam. You show what you can do with a portfolio of evidence: files you've made, screenshots and notes." },
+          { pic: "➕", text: "Every unit you pass earns credits. Collect enough credits and you get the award." },
+          { pic: "💻", text: "Some schools offer GCSE Digital Technology. You pick a route: Multimedia or Programming." },
+          { pic: "🚀", text: "Whichever you pick, the skills you've practised in Level Up give you a head start." }
+        ],
+        questions: [
+          { q: "In Northern Ireland, KS4 is...", a: "Years 11 and 12", w: ["Years 8, 9 and 10", "Primary school", "University"], hint: "It comes after KS3." },
+          { q: "Most OCN units are checked by...", a: "A portfolio of your work", w: ["One big exam at the end", "A fitness test", "Nothing at all"], hint: "It's a collection of your evidence." },
+          { q: "GCSE Digital Technology has a Multimedia route and a...", a: "Programming route", w: ["Cooking route", "Drama route", "Woodwork route"], hint: "Think about World 5." }
+        ]
+      },
+      {
+        id: "k2", icon: "📋", type: "plan", title: "Pick your units", e: ["Evaluate"], pick: 3,
+        prompt: "Which 3 units would you most like to study at KS4?",
+        tip: "There's no wrong answer. Pick what you enjoyed, or what sounds useful for a job."
+      },
+      {
+        id: "k3", icon: "💼", type: "match", title: "ICT jobs", e: ["Explore"],
+        prompt: "Match each job to what it does.",
+        hint: "Think about the Career Mode jobs you've tried.",
+        pairs: [
+          { a: "IT Technician", b: "🛠️ Fixes computers and networks" },
+          { a: "Games Designer", b: "🎮 Plans and builds video games" },
+          { a: "Cyber Security Analyst", b: "🔐 Protects systems from hackers" },
+          { a: "Social Media Manager", b: "💬 Runs a company's online accounts" },
+          { a: "Data Analyst", b: "📊 Finds patterns in numbers" },
+          { a: "Web Designer", b: "🌐 Makes websites look good and work well" },
+          { a: "Graphic Designer", b: "🎨 Designs posters, logos and adverts" },
+          { a: "AI Engineer", b: "🤖 Builds and trains AI systems" }
+        ],
+        counts: { chilled: 4, normal: 6, spicy: 8 }
+      },
+      {
+        id: "k4", icon: "🧪", type: "quiz", title: "Unit taster quiz", e: ["Explore", "Exchange"],
+        questions: [
+          { q: "Your phone battery runs down fast. What helps?", a: "Turn the screen brightness down", w: ["Download more games", "Leave every app open", "Turn the volume up"], hint: "The screen uses lots of power." },
+          { q: "What does a software update usually do?", a: "Fixes bugs and security holes", w: ["Deletes your photos", "Changes your password", "Makes the screen bigger"], hint: "Updates make your device safer." },
+          { q: "Your digital footprint is...", a: "Everything about you that's online", w: ["Your shoe size", "A type of virus", "Your Wi-Fi password"], hint: "Every post leaves a mark." },
+          { q: "Before you post something, ask yourself...", a: "Would I be happy for anyone to see this, forever?", w: ["Will it get loads of likes?", "Is it late at night?", "Is my battery full?"], hint: "Posts can last forever." },
+          { q: "Two-factor authentication means...", a: "A second check, like a code sent to your phone", w: ["Two passwords that are the same", "Two people sharing one account", "Logging in twice by mistake"], hint: "Two steps to get in." },
+          { q: "A fake website that tricks you into typing your password is called...", a: "Phishing", w: ["Fishing", "Gaming", "Streaming"], hint: "It's spelt with ph." },
+          { q: "A good slide has...", a: "A few key words and a picture", w: ["As many words as will fit", "Really tiny writing", "No title at all"], hint: "Less is more." },
+          { q: "Speaker notes in a presentation are...", a: "Notes only the presenter can see", w: ["Notes printed on every slide", "The slide titles", "Comments from the audience"], hint: "They help the person presenting.", spicy: true },
+          { q: "Why should every account have a different password?", a: "So one leak doesn't unlock everything", w: ["So you can forget them all", "It makes the internet faster", "It doesn't really matter"], hint: "Think about what a hacker would try next.", spicy: true }
+        ]
+      }
+    ],
     units: [
       { name: "IT User Fundamentals", pic: "💻", world: "w1" },
       { name: "Being Safe and Responsible Online", pic: "🛡️", world: "w2" },

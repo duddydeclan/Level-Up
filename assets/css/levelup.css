@@ -689,3 +689,13 @@ h2{font-weight:900;line-height:1.2}
   .train-guess{grid-column:2;font-size:14px}
   .train-label{min-width:0;width:100%}
 }
+
+/* ---------- KS4 Taster and progress reports ---------- */
+.linkish{background:none;border:0;color:var(--cyan);font-weight:800;text-decoration:underline;padding:6px 0 0;cursor:pointer;font-size:16px;text-align:left;font-family:inherit}
+.linkish:hover{color:var(--yellow)}
+.unit-grid.pick .unit{cursor:pointer;font-family:inherit;color:inherit;text-align:center}
+.unit.picked{outline:4px solid var(--yellow);outline-offset:-2px;background:#3a3170}
+.ks4-list{max-width:640px;margin:0 auto 16px}
+.big-emoji{font-size:72px;display:block}
+.report{white-space:pre-wrap;background:var(--paper);color:var(--ink);border-radius:16px;padding:14px 16px;font-family:Consolas,"Courier New",monospace;font-size:15px;line-height:1.45;max-width:860px;margin:14px auto;overflow-x:auto}
+.email-input{font-size:18px;max-width:320px;padding:8px 12px}

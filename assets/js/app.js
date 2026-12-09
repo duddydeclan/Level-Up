@@ -17,7 +17,7 @@
     return {
       v: 1, character: null, difficulty: "normal", sound: true, autoRead: false,
       startLine: null, levels: {}, bosses: {}, unlockedWorld: 0, ks4: false,
-      teacherOpen: false, skipped: {}, mistakes: {}, reviewDone: {}, certs: {}, career: {}, best: { typing: 0, targets: 0, words: 0, robot: 0 }
+      teacherOpen: false, skipped: {}, mistakes: {}, reviewDone: {}, certs: {}, career: {}, ks4done: {}, ks4plan: [], best: { typing: 0, targets: 0, words: 0, robot: 0 }
     };
   }
   function loadState() {
@@ -28,7 +28,7 @@
         var saved = JSON.parse(raw);
         for (var k in saved) s[k] = saved[k];
         s.best = Object.assign({ typing: 0, targets: 0, words: 0, robot: 0 }, saved.best || {});
-        ["mistakes", "reviewDone", "certs", "skipped", "career"].forEach(function (k) { if (!s[k] || typeof s[k] !== "object") s[k] = {}; });
+        ["mistakes", "reviewDone", "certs", "skipped", "career", "ks4done"].forEach(function (k) { if (!s[k] || typeof s[k] !== "object") s[k] = {}; });
       }
       localStorage.setItem("levelup-probe", "1");
       localStorage.removeItem("levelup-probe");
@@ -224,7 +224,8 @@
     return el("div", { class: "star-row", "aria-label": n + " of " + max + " stars" }, s);
   }
   function typeIcon(t) {
-    return { watch: "👀", quiz: "❓", sort: "🗂️", label: "🏷️", match: "🔗", practical: "🛠️", keys: "⌨️", boss: "⚔️", spot: "🚩" }[t] || "▶";
+    return { watch: "👀", quiz: "❓", sort: "🗂️", label: "🏷️", match: "🔗", practical: "🛠️", keys: "⌨️", boss: "⚔️", spot: "🚩",
+      edit: "📸", poster: "🖼️", order: "🔢", sheet: "📊", code: "🤖", train: "🧠", plan: "📋" }[t] || "▶";
   }
 
   /* ================= Progress maths ================= */
@@ -726,7 +727,7 @@
       el("div", { class: "world-text" },
         el("p", { class: "kicker dark" }, "Secret world"),
         el("h2", null, "KS4"),
-        el("p", { class: "world-intro" }, S.ks4 ? "See what ICT looks like at 14+." : "Opens at the end of term.")),
+        el("p", { class: "world-intro" }, S.ks4 ? "4 tasters and a KS4 Ready certificate." : "Opens at the end of term.")),
       el("div", { class: "world-side" }, el("span", { class: "world-status" }, S.ks4 ? "Open" : "🔒 Locked"))));
     mapEl.appendChild(el("div", { class: "node-row" },
       el("div", { class: "node-wrap", style: "--x:0" },
@@ -740,7 +741,8 @@
       el("span", { class: "hero-char emoji" }, character().emoji),
       el("div", { class: "hero-text" },
         el("p", { class: "kicker" }, "Next up"),
-        el("h1", null, nu ? (nu.kind === "start" ? "The Start Line" : nu.kind === "review" ? "Fix-it round 🛠️" : nu.lv.title) : "You're all caught up! 🎉")),
+        el("h1", null, nu ? (nu.kind === "start" ? "The Start Line" : nu.kind === "review" ? "Fix-it round 🛠️" : nu.lv.title) : "You're all caught up! 🎉"),
+        startDone() ? el("button", { class: "linkish", type: "button", onclick: progressScreen }, "📤 Send my progress to my teacher") : null),
       nu ? el("button", {
         class: "btn big lime", type: "button",
         onclick: function () { if (nu.kind === "start") startLineIntro(); else if (nu.kind === "review") runReview(nu.w); else openLevel(nu.w, nu.lv); }
@@ -1091,9 +1093,9 @@
     c.fillText(name || "Your name", W / 2, 670, W - 300);
     c.fillStyle = "#5b50c8"; c.fillRect(W / 2 - 420, 700, 840, 4);
     c.fillStyle = "#4b4390"; c.font = "500 40px " + font; c.fillText("has completed", W / 2, 780);
-    c.fillStyle = "#140f33"; c.font = "800 62px " + font; c.fillText("World " + w.num + ": " + w.name, W / 2, 860);
+    c.fillStyle = "#140f33"; c.font = "800 62px " + font; c.fillText(w.certTitle || "World " + w.num + ": " + w.name, W / 2, 860, W - 300);
     c.fillStyle = "#4b4390"; c.font = "500 38px " + font;
-    c.fillText("and earned the badge 🏅 " + w.ocn + "  ·  ⭐ " + worldStars(w) + " stars", W / 2, 935, W - 300);
+    c.fillText(w.certSub || "and earned the badge 🏅 " + w.ocn + "  ·  ⭐ " + worldStars(w) + " stars", W / 2, 935, W - 300);
     var date = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
     c.textAlign = "left"; c.fillStyle = "#140f33"; c.font = "600 34px " + font;
     c.fillText(date, 170, 1060); c.fillRect(170, 1075, 420, 3);
@@ -1126,7 +1128,8 @@
       add(li, [tick, el("span", { class: "step-text" }, s), sayBtn(s)]);
       list.appendChild(li);
     });
-    function fileName() { return "Level Up certificate World " + w.num + ".png"; }
+    var label = w.certLabel || "World " + w.num;
+    function fileName() { return "Level Up certificate " + label + ".png"; }
     function ready() {
       if (input.value.trim().length >= 2) return true;
       sfx("soft"); setFb(fb, "hint", "Type your name first."); input.focus();
@@ -1157,8 +1160,8 @@
     var em = el("a", { class: "btn yellow", href: "#" }, "📧 Email it to me");
     em.addEventListener("click", function (e) {
       if (!ready()) { e.preventDefault(); return; }
-      em.href = "mailto:?subject=" + encodeURIComponent("My Level Up certificate: World " + w.num) +
-        "&body=" + encodeURIComponent("I completed World " + w.num + ": " + w.name + " in Level Up and earned the " + w.ocn + " badge!\n\nRemember to attach the certificate file you downloaded: " + fileName());
+      em.href = "mailto:?subject=" + encodeURIComponent("My Level Up certificate: " + label) +
+        "&body=" + encodeURIComponent((w.certMail || "I completed World " + w.num + ": " + w.name + " in Level Up and earned the " + w.ocn + " badge!") + "\n\nRemember to attach the certificate file you downloaded: " + fileName());
       setFb(fb, "neutral", "Your email app should open. Send it to yourself and attach the certificate file.");
     });
     input.addEventListener("input", function () { drawCertificate(canvas, input.value.trim(), w); });
@@ -1168,7 +1171,7 @@
       doneBtn.disabled = true;
     });
     mount(el("div", { class: "map-screen" }, topbar(), el("main", { class: "screen" },
-      el("p", { class: "kicker" }, "📜 World " + w.num + " certificate"),
+      el("p", { class: "kicker" }, "📜 " + label + " certificate"),
       el("h1", null, "Your certificate"),
       el("div", { class: "task-head" }, el("p", { class: "big-text" }, "1. Type your name. 2. Download it. 3. Save it, then print it or email it to yourself."),
         sayBtn("Type your name. Download it. Save it, then print it or email it to yourself.")),
@@ -3115,6 +3118,8 @@
       lockBtn.textContent = S.teacherOpen ? "Lock levels in order again" : "Unlock every level";
       toast(S.teacherOpen ? "Every level is open on this laptop" : "Levels unlock in order again");
     });
+    var emailIn = el("input", { class: "type-input email-input", type: "email", autocomplete: "off", spellcheck: "false", placeholder: "you@school.net", "aria-label": "Teacher email" });
+    emailIn.value = teacherEmail();
     var resetBtn = el("button", { class: "btn small pink", type: "button" }, "Reset this laptop");
     resetBtn.addEventListener("click", function () {
       if (!confirmReset) { confirmReset = true; resetBtn.textContent = "Tap again to wipe everything"; return; }
@@ -3134,25 +3139,202 @@
       el("div", { class: "row wrap" },
         el("button", { class: "btn small", type: "button", onclick: function () { if (S.startLine && !S.startLine.skipped) { m.close(); startLineReview(); } else toast("No Start Line results on this laptop"); } }, "Show results"),
         act("Mark as done", function () { if (!startDone()) S.startLine = { done: true, skipped: true, date: new Date().toISOString() }; S.unlockedWorld = Math.max(S.unlockedWorld || 0, 1); })),
+      el("p", { class: "set-label" }, "Progress emails"),
+      el("p", { class: "small" }, "Pupils' Send my progress emails go to this address. It's saved on this laptop only."),
+      el("div", { class: "row wrap" }, emailIn, el("button", { class: "btn small", type: "button", onclick: function () {
+        try { localStorage.setItem(TEACHER_EMAIL_KEY, emailIn.value.trim()); } catch (e) {}
+        toast(emailIn.value.trim() ? "Email saved ✓" : "Email cleared ✓");
+      } }, "Save email")),
       el("p", { class: "set-label" }, "Careful"),
       el("div", { class: "row wrap" }, resetBtn),
       el("div", { class: "row end" }, el("button", { class: "btn lime", type: "button", onclick: function () { m.close(); if (S.character) goMap(); } }, "Done"))), { wide: true });
   }
 
+  /* ================= KS4 Taster world ================= */
+  function ks4Data() { return S.ks4done || (S.ks4done = {}); }
+  function ks4AllDone() { var d = ks4Data(); return (C.ks4.missions || []).every(function (m) { return d[m.id]; }); }
+  function ks4World() {
+    var picks = S.ks4plan || [];
+    return {
+      id: "ks4", num: "KS4", name: "KS4 Taster", ocn: "KS4 Ready", certLabel: "KS4 Taster",
+      certTitle: "the KS4 Taster",
+      certSub: "and is KS4 Ready 🎓" + (picks.length ? "  ·  My units: " + picks.join(", ") : ""),
+      certMail: "I finished the KS4 Taster in Level Up and I'm KS4 Ready!" + (picks.length ? " The units I'd like to study are: " + picks.join(", ") + "." : "")
+    };
+  }
+  function runKs4(ms) {
+    var stage = el("div", { class: "stage" });
+    var head = el("div", { class: "player-head" },
+      el("button", { class: "btn ghost small", type: "button", onclick: ks4Screen }, "← Back"),
+      el("div", { class: "ptitle" }, el("p", { class: "kicker" }, "🎓 KS4 Taster"), el("h1", null, ms.title)),
+      el("span", { class: "spacer" }),
+      el("span", { class: "pill", title: "Difficulty" }, diff().icon + " " + diff().label));
+    mount(el("main", { class: "player" }, head, stage, footer()));
+    (ENGINES[ms.type] || ENGINES.quiz)(stage, ms, function () {
+      var d = ks4Data(), first = !d[ms.id];
+      d[ms.id] = true; save(); sfx("win");
+      var all = ks4AllDone();
+      mount(el("div", { class: "map-screen" }, topbar(), el("main", { class: "screen center" },
+        el("div", { class: "celebrate" },
+          el("span", { class: "emoji big-emoji" }, all ? "🎓" : ms.icon),
+          el("p", { class: "kicker" }, "KS4 Taster"),
+          el("h1", null, first ? "Taster done!" : "Done again!"),
+          el("p", { class: "lead" }, all ? "You've tried every taster. You're KS4 Ready!" : "On to the next taster."),
+          el("div", { class: "row center" },
+            all ? el("button", { class: "btn big yellow", type: "button", onclick: function () { certificateScreen(ks4World()); } }, "📜 Get your KS4 Ready certificate") : null,
+            el("button", { class: "btn big lime", type: "button", onclick: ks4Screen }, all ? "Back to the KS4 Taster" : "Next taster ▶"))),
+        footer())));
+      confetti(all ? 120 : 50);
+    });
+  }
   function ks4Screen() {
+    var d = ks4Data(), ms = C.ks4.missions || [], picks = S.ks4plan || [];
+    var list = el("div", { class: "mission-list ks4-list" });
+    ms.forEach(function (m, i) {
+      var done = !!d[m.id], open = done || i === 0 || S.teacherOpen || !!d[ms[i - 1].id];
+      list.appendChild(el("button", {
+        class: "mission-btn" + (done ? " done" : "") + (open ? "" : " locked"), type: "button", "aria-disabled": String(!open),
+        onclick: function () { if (!open) { toast("🔒 Finish taster " + i + " first."); return; } runKs4(m); }
+      }, el("span", { class: "mnum" }, done ? "⭐" : open ? String(i + 1) : "🔒"),
+        el("span", { class: "mtitle" }, el("span", { class: "emoji" }, m.icon + " "), m.title),
+        el("span", { class: "mstate" }, done ? "Done ✓" : open ? "Go ▶" : "🔒")));
+    });
     var cards = el("div", { class: "unit-grid" });
     C.ks4.units.forEach(function (u) {
-      var tried = u.world && S.bosses[u.world];
-      cards.appendChild(el("div", { class: "unit" + (tried ? " tried" : "") },
+      var tried = u.world && S.bosses[u.world], picked = picks.indexOf(u.name) >= 0;
+      cards.appendChild(el("div", { class: "unit" + (tried ? " tried" : "") + (picked ? " picked" : "") },
         el("span", { class: "emoji big" }, u.pic), el("strong", null, u.name),
-        el("span", { class: "small" }, tried ? "✅ You've tried this" : u.world ? "In Level Up" : "New at KS4")));
+        el("span", { class: "small" }, picked ? "📋 In your plan" + (tried ? " · ✅ tried" : "") : tried ? "✅ You've tried this" : u.world ? "In Level Up" : "New at KS4")));
     });
     mount(el("div", { class: "map-screen" }, topbar(), el("main", { class: "screen" },
       el("p", { class: "kicker" }, "🎓 Secret world"),
       el("h1", null, C.ks4.title),
       el("p", { class: "lead" }, C.ks4.intro),
+      list,
+      ks4AllDone() ? el("div", { class: "row center" }, el("button", { class: "btn big yellow", type: "button", onclick: function () { certificateScreen(ks4World()); } },
+        "📜 KS4 Ready certificate" + (S.certs.ks4 ? " ✓" : ""))) : null,
+      el("h2", null, "The real units"),
+      el("p", null, C.ks4.unitsIntro),
       cards,
       el("div", { class: "row center" }, el("button", { class: "btn big lime", type: "button", onclick: goMap }, "Back to map 🗺️")),
+      footer())));
+  }
+  /* Pick units for a KS4 plan */
+  ENGINES.plan = function (root, ms, done) {
+    var picks = (S.ks4plan || []).slice(), need = ms.pick || 3;
+    var fb = feedbackEl();
+    var grid = el("div", { class: "unit-grid pick" });
+    var countEl = el("p", { class: "spot-count" });
+    var finishRow = el("div", { class: "row center" });
+    function draw() {
+      grid.innerHTML = "";
+      C.ks4.units.forEach(function (u) {
+        var on = picks.indexOf(u.name) >= 0, tried = u.world && S.bosses[u.world];
+        var b = el("button", { class: "unit" + (on ? " picked" : "") + (tried ? " tried" : ""), type: "button", "aria-pressed": String(on) },
+          el("span", { class: "emoji big" }, u.pic), el("strong", null, u.name),
+          el("span", { class: "small" }, on ? "📋 Picked" : tried ? "✅ You've tried this" : u.world ? "In Level Up" : "New at KS4"));
+        b.addEventListener("click", function () {
+          var k = picks.indexOf(u.name);
+          if (k >= 0) picks.splice(k, 1);
+          else if (picks.length >= need) { sfx("soft"); setFb(fb, "hint", "You've picked " + need + ". " + tapWord(true) + " one you've picked to swap it."); return; }
+          else picks.push(u.name);
+          sfx("pop"); setFb(fb, "", ""); draw();
+        });
+        grid.appendChild(b);
+      });
+      countEl.textContent = "📋 Picked: " + picks.length + " of " + need;
+      finishRow.innerHTML = "";
+      if (picks.length === need) {
+        setFb(fb, "good", "Great picks! Your units will go on your KS4 Ready certificate.");
+        finishRow.appendChild(el("button", { class: "btn big lime", type: "button", onclick: function () { S.ks4plan = picks.slice(); save(); done(); } }, "Save my plan ✅"));
+      }
+    }
+    root.appendChild(el("div", { class: "task-head" }, el("h2", { class: "q-text" }, ms.prompt), sayBtn(ms.prompt)));
+    if (ms.tip) root.appendChild(el("p", { class: "tip" }, ms.tip));
+    root.appendChild(countEl);
+    root.appendChild(grid);
+    root.appendChild(fb);
+    root.appendChild(finishRow);
+    draw();
+  };
+
+  /* ================= Send my progress to my teacher ================= */
+  var TEACHER_EMAIL_KEY = "levelup-teacher-email";
+  function teacherEmail() {
+    try { return localStorage.getItem(TEACHER_EMAIL_KEY) || C.teacherEmail || ""; } catch (e) { return C.teacherEmail || ""; }
+  }
+  function shortDate(iso, long) {
+    return new Date(iso || Date.now()).toLocaleDateString("en-GB", long ? { weekday: "short", day: "numeric", month: "short", year: "numeric" } : { day: "numeric", month: "short", year: "numeric" });
+  }
+  function progressReport() {
+    var lines = [], row = [], ch = character(), sl = S.startLine;
+    var tStars = 0, tBadges = 0, tCareer = 0;
+    lines.push("Level Up progress report");
+    lines.push("Sent: " + shortDate(null, true));
+    if (ch) lines.push("Character: " + ch.name);
+    lines.push("Level: " + diff().label);
+    lines.push("Start Line: " + (!sl || !sl.done ? "not done yet" : sl.skipped ? "skipped (" + shortDate(sl.date) + ")" : "done " + shortDate(sl.date) + ", score " + sl.total + " out of 13"));
+    lines.push("");
+    C.worlds.forEach(function (w) {
+      var parts = [], sides = 0;
+      w.levels.forEach(function (lv, k) {
+        if (lv.boss) return;
+        var st = starsFor(lv), d = S.levels[lv.id];
+        tStars += st; row.push(st);
+        if (d && d.side) sides++;
+        parts.push("Level " + (k + 1) + " " + st + "/3");
+      });
+      var boss = !!S.bosses[w.id], career = !!(S.career[w.id] && S.career[w.id].done);
+      if (boss) tBadges++;
+      if (career) tCareer++;
+      row.push(sides, boss ? "Y" : "N", career ? "Y" : "N");
+      lines.push("World " + w.num + " " + w.name + ": " + parts.join(", ") + ", side quests " + sides + "/3, boss " + (boss ? "Yes" : "No") +
+        ", Career Mode " + (career ? "Yes" : "No") + (S.certs[w.id] ? ", certificate Yes" : ""));
+    });
+    lines.push("");
+    function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+    lines.push("Totals: " + plural(tStars, "star") + ", " + plural(tBadges, "badge") + ", " + plural(tCareer, "Career Mode job"));
+    var kd = ks4Data(), kn = (C.ks4.missions || []).filter(function (m) { return kd[m.id]; }).length;
+    lines.push("KS4 Taster: " + (!S.ks4 ? "not open yet" : kn + " of " + C.ks4.missions.length + " tasters") +
+      ((S.ks4plan || []).length ? ", units picked: " + S.ks4plan.join(", ") : ""));
+    lines.push("");
+    lines.push("For the class tracker: paste the next line into this pupil's World 1 Level 1 cell.");
+    lines.push(row.join("\t"));
+    return lines.join("\n");
+  }
+  function progressScreen() {
+    var text = progressReport(), to = teacherEmail(), touch = isTouch();
+    var fb = feedbackEl();
+    var pre = el("pre", { class: "report", tabindex: "0", "aria-label": "Your progress report" }, text);
+    var mail = el("a", {
+      class: "btn big lime", role: "button",
+      href: "mailto:" + encodeURIComponent(to).replace(/%40/g, "@") + "?subject=" + encodeURIComponent("Level Up progress") + "&body=" + encodeURIComponent(text)
+    }, "📧 Email it to my teacher");
+    mail.addEventListener("click", function () {
+      S.lastReport = new Date().toISOString(); save(); sfx("good");
+      setFb(fb, "good", "Your email should open now. Check it's going to your teacher, then press Send. Nothing opened? Use Copy it instead.");
+    });
+    var copy = el("button", { class: "btn", type: "button" }, "📋 Copy it");
+    copy.addEventListener("click", function () {
+      function ok() { sfx("good"); setFb(fb, "good", "Copied! Open your email, start a new message to your teacher and paste it" + (touch ? "." : " with Ctrl + V.")); }
+      function fallback() {
+        try {
+          var r = document.createRange(); r.selectNodeContents(pre);
+          var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+          if (document.execCommand("copy")) ok(); else throw new Error("no copy");
+        } catch (e) { setFb(fb, "hint", "Select the report below and copy it" + (touch ? "." : " with Ctrl + C.")); }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
+    });
+    mount(el("div", { class: "map-screen" }, topbar(), el("main", { class: "screen" },
+      el("p", { class: "kicker" }, "📤 My progress"),
+      el("h1", null, "Send my progress to my teacher"),
+      el("p", { class: "lead" }, to
+        ? "Your school email will open with this report, ready to send to " + to + "."
+        : "Your school email will open with this report. Type your teacher's email address in the To box, then press Send."),
+      el("div", { class: "row center" }, mail, copy, el("button", { class: "btn ghost", type: "button", onclick: goMap }, "Back to map 🗺️")),
+      fb,
+      pre,
       footer())));
   }
 

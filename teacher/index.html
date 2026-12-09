@@ -54,7 +54,7 @@
 <main class="wrap">
   <nav class="noprint">
     <a href="#lesson">Running a lesson</a><a href="#codes">Picture codes and PIN</a><a href="#levels">Difficulty</a>
-    <a href="#map">Journey and CCEA mapping</a><a href="#career">Career Mode</a><a href="#scripts">Voiceover scripts</a><a href="#phones">Phones and tablets</a><a href="#privacy">Privacy</a>
+    <a href="#map">Journey and CCEA mapping</a><a href="#career">Career Mode</a><a href="#progress">Progress emails</a><a href="#ks4">KS4 Taster</a><a href="#scripts">Voiceover scripts</a><a href="#phones">Phones and tablets</a><a href="#privacy">Privacy</a>
     <a href="../">Open Level Up</a><a href="../test/">Laptop check</a>
   </nav>
 
@@ -110,6 +110,19 @@
   <p>Each world has a Career Mode job done in real software: Word, PowerPoint, Adobe Express, Excel, and Adobe Express's AI image tool in World 5. It opens when the pupil beats that world's boss, or straight away on a laptop where you've unlocked every level. Pupils tick each step and their ticks are saved, so a job can run over two lessons. The last step is always showing you the work, so mark it in the tracker when you've seen it. Expert and Elite pupils get 2 extra steps.</p>
   <div id="career-list"></div>
 
+  <h2 id="progress">Progress reports by email</h2>
+  <p>Pupils can send you their progress from their own school email, so you have a digital record even when you're off. Level Up itself still stores nothing online.</p>
+  <ol>
+    <li>On the map, the pupil taps <strong>📤 Send my progress to my teacher</strong>.</li>
+    <li>Their email opens with a report: their level, Start Line, stars for every level, side quests, bosses, Career Mode jobs and the KS4 Taster.</li>
+    <li>They check it's going to you and press Send. If their email doesn't open, <strong>📋 Copy it</strong> lets them paste it into a new email instead.</li>
+    <li>The last line of the report is ready for the class tracker: click the pupil's World 1 Level 1 cell and paste. It fills all 5 worlds in one go.</li>
+  </ol>
+  <p>To fill in your address automatically, open the teacher menu (PIN) on each laptop and save it under Progress emails, or ask for it to be set for every laptop at once. Otherwise pupils type your address in the To box, which is good practice too.</p>
+
+  <h2 id="ks4">KS4 Taster</h2>
+  <p>The secret world opens with the picture code in week 10, or by itself when a pupil finishes World 5. It has 4 short tasters: what's next at KS4 (OCN units, portfolios and GCSE Digital Technology routes), picking 3 units they'd like to study, ICT jobs, and a quiz on the units Level Up doesn't cover. At the end they get a KS4 Ready certificate listing the units they picked, which is useful for transition conversations with their school.</p>
+
   <h2 id="scripts">Voiceover scripts</h2>
   <p>Record each script on your phone in a quiet room. Read each card, then leave a 2 second pause. Save one recording per mission with the file name shown, then send them over to be turned into clips.</p>
   <div id="scripts-list"></div>
@@ -133,7 +146,7 @@
 </main>
 <footer>Level Up © 2026 Declan Duddy. All rights reserved.</footer>
 
-<script src="../assets/js/content.js?v=9"></script>
+<script src="../assets/js/content.js?v=10"></script>
 <script>
 (function () {
   var C = window.LU_CONTENT;
@@ -195,6 +208,12 @@
         sl.insertAdjacentHTML("beforeend", html + "</ol></div>");
       });
     });
+  });
+  (C.ks4.missions || []).forEach(function (m) {
+    if (m.type !== "watch" || !m.cards) return;
+    var html = "<div class='script'><strong>KS4 Taster · " + esc(m.title) + "</strong> · save as <span class='file'>ks4-" + m.id + "</span><ol>";
+    m.cards.forEach(function (c) { html += "<li>" + esc(c.text) + "</li>"; });
+    sl.insertAdjacentHTML("beforeend", html + "</ol></div>");
   });
 })();
 </script>
