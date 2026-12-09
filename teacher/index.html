@@ -33,7 +33,7 @@
   .tag{display:inline-block;background:#e4ddff;border-radius:999px;padding:1px 9px;margin:1px 2px;font-size:13px;font-weight:700;color:var(--muted)}
   .script{background:#fff;border:2px dashed var(--edge);border-radius:12px;padding:10px 14px;margin:8px 0}
   .script ol{margin:6px 0;padding-left:22px}
-  .script .file{font-family:Consolas,"Courier New",monospace;background:#ece8ff;border-radius:6px;padding:0 6px}
+  .script .file, .file{font-family:Consolas,"Courier New",monospace;background:#ece8ff;border-radius:6px;padding:0 6px}
   .lesson td:first-child{white-space:nowrap;font-weight:700}
   .btn{display:inline-block;background:#140f33;color:#fff;border:0;border-radius:12px;padding:10px 16px;font-weight:800;cursor:pointer;font-size:16px;text-decoration:none}
   footer{border-top:3px solid var(--edge);margin-top:40px;padding:16px 0;color:var(--muted);font-size:14px;text-align:center}
@@ -54,7 +54,7 @@
 <main class="wrap">
   <nav class="noprint">
     <a href="#lesson">Running a lesson</a><a href="#codes">Picture codes and PIN</a><a href="#levels">Difficulty</a>
-    <a href="#map">Journey and CCEA mapping</a><a href="#career">Career Mode</a><a href="#tracker">Class tracker</a><a href="#progress">Progress emails</a><a href="#ks4">KS4 Taster</a><a href="#scripts">Voiceover scripts</a><a href="#phones">Phones and tablets</a><a href="#privacy">Privacy</a>
+    <a href="#map">Journey and CCEA mapping</a><a href="#career">Career Mode</a><a href="#tracker">Class tracker</a><a href="#progress">Progress emails</a><a href="#ks4">KS4 Taster</a><a href="#videos">Quest intro videos</a><a href="#scripts">Voiceover scripts</a><a href="#phones">Phones and tablets</a><a href="#privacy">Privacy</a>
     <a href="../">Open Level Up</a><a href="../test/">Laptop check</a>
   </nav>
 
@@ -169,6 +169,17 @@
   <h2 id="ks4">KS4 Taster</h2>
   <p>The secret world opens with the picture code in week 10, or by itself when a pupil finishes World 5. It has 4 short tasters: what's next at KS4 (OCN units, portfolios and GCSE Digital Technology routes), picking 3 units they'd like to study, ICT jobs, and a quiz on the units Level Up doesn't cover. At the end they get a KS4 Ready certificate listing the units they picked, which is useful for transition conversations with their school.</p>
 
+  <h2 id="videos">Quest intro videos</h2>
+  <p>Any Watch mission can open with a short animated quest intro before its cards. World 1's <em>What's in a computer?</em> already has one. The video plays first, pupils can watch it again, then <strong>Next</strong> takes them to the cards and quiz. The clips are stored with Level Up itself, so they still work when YouTube is blocked.</p>
+  <ul>
+    <li><strong>Shape:</strong> landscape (16:9), about 6 to 10 seconds. Sound effects are fine, but pupils will need headphones.</li>
+    <li><strong>Title:</strong> start with a banner like <em>QUEST: What's in a computer?</em>, using the mission title from the scripts below.</li>
+    <li><strong>Words on screen:</strong> keep them few and short. AI video tools often misspell words as the clip goes on, so check every label to the last frame.</li>
+    <li><strong>No "Quest complete" ending:</strong> Level Up shows its own stars and celebration when pupils finish.</li>
+    <li><strong>No real people or brand logos,</strong> and check that the tool you use lets you share what it makes.</li>
+    <li><strong>File names:</strong> name each clip after its script, like <span class="file">w1l1-m1</span>. Send it over, and it'll be trimmed, made smaller and added.</li>
+  </ul>
+
   <h2 id="scripts">Voiceover scripts</h2>
   <p>Record each script on your phone in a quiet room. Read each card, then leave a 2 second pause. Save one recording per mission with the file name shown, then send them over to be turned into clips.</p>
   <div id="scripts-list"></div>
@@ -192,7 +203,7 @@
 </main>
 <footer>Level Up © 2026 Declan Duddy. All rights reserved.</footer>
 
-<script src="../assets/js/content.js?v=13"></script>
+<script src="../assets/js/content.js?v=14"></script>
 <script>
 (function () {
   var C = window.LU_CONTENT;

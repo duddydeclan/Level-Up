@@ -1471,13 +1471,23 @@
 
   ENGINES.watch = function (root, ms, done) {
     var i = 0;
+    var wrap = el("div", { class: "story" });
     if (ms.video) {
-      var vid = el("video", { class: "clip", src: ms.video, controls: true, playsinline: true, preload: "metadata" });
-      var go = el("button", { class: "btn big lime", type: "button", onclick: startQuiz }, "Quiz time ▶");
-      root.appendChild(el("div", { class: "story" }, el("p", { class: "kicker" }, "Watch and listen"), vid, el("div", { class: "row center" }, go)));
+      // A short quest intro plays first; if the mission has cards, they follow it
+      var intro = !!(ms.cards && ms.cards.length);
+      var attrs = { class: "clip", src: ms.video, controls: true, playsinline: true, preload: "auto", "aria-label": (intro ? "Quest intro: " : "Video: ") + ms.title };
+      if (ms.poster) attrs.poster = ms.poster;
+      var vid = el("video", attrs);
+      var go = el("button", { class: "btn big lime", type: "button", onclick: function () {
+        try { vid.pause(); } catch (e) {}
+        if (intro) { root.innerHTML = ""; root.appendChild(wrap); showCard(); } else startQuiz();
+      } }, intro ? "Next ▶" : "Quiz time ▶");
+      root.appendChild(el("div", { class: "story" },
+        el("p", { class: "kicker" }, intro ? "🎬 Quest intro" : "Watch and listen"), vid,
+        el("div", { class: "row center" }, el("button", { class: "btn ghost", type: "button", onclick: function () { try { vid.currentTime = 0; vid.play(); } catch (e) {} } }, "↺ Watch again"), go)));
+      try { var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
       return;
     }
-    var wrap = el("div", { class: "story" });
     root.appendChild(wrap);
     showCard();
     function showCard() {
