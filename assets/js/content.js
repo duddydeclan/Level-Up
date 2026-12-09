@@ -37,6 +37,7 @@ window.LU_CONTENT = {
   codePictures: ["🚀", "⭐", "🍕", "⚽", "🐶", "🎮", "🌈", "🍩", "🎧"],
   codeNames: { "🚀": "rocket", "⭐": "star", "🍕": "pizza", "⚽": "football", "🐶": "dog", "🎮": "controller", "🌈": "rainbow", "🍩": "doughnut", "🎧": "headphones" },
   ks4Code: ["⭐", "🎧", "🍩"],
+  finishCode: ["🎧", "⚽", "🚀"],
 
   /* ---------------- Start Line (baseline) ---------------- */
   startLine: {

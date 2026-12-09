@@ -355,9 +355,10 @@
   }
 
   /* ================= Start Line (baseline) ================= */
+  var SL_MODE = "start";
   function slFrame(part, title, kids) {
     return el("main", { class: "screen sl" },
-      el("p", { class: "kicker" }, "🏁 Start Line · Part " + part + " of 3"),
+      el("p", { class: "kicker" }, (SL_MODE === "finish" ? "🏆 Finish Line" : "🏁 Start Line") + " · Part " + part + " of 3"),
       el("h1", null, title),
       kids);
   }
@@ -377,11 +378,76 @@
   }
 
   function runStartLine() {
+    SL_MODE = "start";
     var R = { skills: 0, skillDetail: {}, knowledge: 0, conf: {}, putOff: [] };
     var steps = [slTargets, slDrag, slType, slDouble, slScroll, slKnowledge, slConfidence, slPutOff, slResults];
     var i = -1;
     function next() { i++; steps[i](R, next); }
     next();
+  }
+
+  /* ---------- Finish Line: the Start Line again at the end of term ---------- */
+  function finishDone() { return !!(S.finishLine && S.finishLine.done); }
+  function finishLineIntro() {
+    mount(el("main", { class: "screen sl" },
+      el("p", { class: "kicker" }, "🏆 Finish Line"),
+      el("h1", null, "The Finish Line"),
+      el("div", { class: "panel" },
+        el("p", { class: "big-text" }, "It's the end of term! Do the 3 quick parts from the Start Line again and see how far you've come."),
+        sayBtn("It's the end of term! Do the 3 quick parts from the Start Line again and see how far you've come.")),
+      el("div", { class: "parts" },
+        el("div", { class: "part-card" }, el("span", { class: "emoji" }, "🖱️"), el("h3", null, "1. Show me"), el("p", null, "5 quick skills")),
+        el("div", { class: "part-card" }, el("span", { class: "emoji" }, "💬"), el("h3", null, "2. Tell me"), el("p", null, "8 tap questions")),
+        el("div", { class: "part-card" }, el("span", { class: "emoji" }, "🙂"), el("h3", null, "3. About me"), el("p", null, "No right answers"))),
+      el("div", { class: "row center" },
+        el("button", { class: "btn big lime", type: "button", onclick: runFinishLine }, "Let's go ▶"),
+        el("button", { class: "btn ghost", type: "button", onclick: goMap }, "Back to map 🗺️")),
+      footer()));
+  }
+  function runFinishLine() {
+    SL_MODE = "finish";
+    var R = { skills: 0, skillDetail: {}, knowledge: 0, conf: {}, putOff: [] };
+    var steps = [slTargets, slDrag, slType, slDouble, slScroll, slKnowledge, slConfidence, flResults];
+    var i = -1;
+    function next() { i++; steps[i](R, next); }
+    next();
+  }
+  function finishCard(fl, sl) {
+    var faces = { 1: "😟", 2: "🙂", 3: "😃" };
+    var had = sl && sl.done && !sl.skipped;
+    function then(v) { return had ? " (was " + v + ")" : ""; }
+    var conf = C.startLine.confidence.map(function (c) {
+      return el("li", null, c.q + " " + (faces[(fl.conf || {})[c.id]] || "–") + (had && (sl.conf || {})[c.id] ? " (was " + faces[sl.conf[c.id]] + ")" : ""));
+    });
+    var dist = had ? fl.total - sl.total : null;
+    return el("div", { class: "summary-card" },
+      el("h3", null, "For your teacher"),
+      el("div", { class: "sum-grid" },
+        el("div", { class: "sum" }, el("span", { class: "sum-n" }, String(fl.skills)), el("span", null, "Skills out of 5" + then(sl && sl.skills))),
+        el("div", { class: "sum" }, el("span", { class: "sum-n" }, String(fl.knowledge)), el("span", null, "Knowledge out of 8" + then(sl && sl.knowledge))),
+        el("div", { class: "sum" }, el("span", { class: "sum-n" }, String(fl.total)), el("span", null, "Total out of 13" + then(sl && sl.total)))),
+      el("ul", { class: "sum-list" }, conf),
+      dist !== null ? el("p", { class: "small" }, "Distance travelled: " + (dist > 0 ? "+" : "") + dist) : null,
+      el("p", { class: "small" }, "Done " + new Date(fl.date).toLocaleDateString("en-GB") + (fl.touch ? " on a touch screen." : " on a laptop.")));
+  }
+  function flResults(R) {
+    SL_MODE = "start";
+    var total = R.skills + R.knowledge;
+    S.finishLine = { done: true, date: new Date().toISOString(), skills: R.skills, knowledge: R.knowledge, total: total, touch: isTouch(), skillDetail: R.skillDetail, conf: R.conf };
+    save(); sfx("win");
+    var sl = S.startLine, had = sl && sl.done && !sl.skipped;
+    var up = had && total > sl.total;
+    mount(el("main", { class: "screen sl" },
+      el("p", { class: "kicker" }, "🏆 Finish Line"),
+      el("h1", null, up ? "Look how far you've come!" : "Finish Line done!"),
+      el("div", { class: "banner good" }, had
+        ? "Start Line: " + sl.total + " out of 13 → Finish Line: " + total + " out of 13" + (up ? " (+" + (total - sl.total) + ") 🚀" : "")
+        : "You scored " + total + " out of 13. Well done for finishing the term!"),
+      finishCard(S.finishLine, sl),
+      el("div", { class: "row center" }, el("button", { class: "btn big lime", type: "button", onclick: goMap }, "Go to the map 🗺️")),
+      progressBtn(),
+      footer()));
+    confetti(up ? 140 : 70);
   }
 
   function skipLater(container, after, fn) {
@@ -656,7 +722,7 @@
   function goMap() {
     if (!S.character) { welcome(); return; }
     var mapEl = el("div", { class: "map" });
-    var nu = nextUp();
+    var nu = S.finishOpen && startDone() && !finishDone() ? { kind: "finish" } : nextUp();
 
     // Start Line node
     mapEl.appendChild(el("div", { class: "node-row" },
@@ -757,11 +823,11 @@
       el("span", { class: "hero-char emoji" }, character().emoji),
       el("div", { class: "hero-text" },
         el("p", { class: "kicker" }, "Next up" + (nu && nu.kind === "level" && nu.m && !nu.lv.boss ? " · Mission " + (nu.lv.missions.indexOf(nu.m) + 1) : "")),
-        el("h1", null, nu ? (nu.kind === "start" ? "The Start Line" : nu.kind === "review" ? "Fix-it round 🛠️" : nu.lv.title) : "You're all caught up! 🎉"),
+        el("h1", null, nu ? (nu.kind === "start" ? "The Start Line" : nu.kind === "finish" ? "The Finish Line 🏆" : nu.kind === "review" ? "Fix-it round 🛠️" : nu.lv.title) : "You're all caught up! 🎉"),
         startDone() ? el("button", { class: "linkish", type: "button", onclick: progressScreen }, "📤 Send my progress to my teacher") : null),
       nu ? el("button", {
         class: "btn big lime", type: "button",
-        onclick: function () { if (nu.kind === "start") startLineIntro(); else if (nu.kind === "review") runReview(nu.w); else openLevel(nu.w, nu.lv); }
+        onclick: function () { if (nu.kind === "start") startLineIntro(); else if (nu.kind === "finish") finishLineIntro(); else if (nu.kind === "review") runReview(nu.w); else openLevel(nu.w, nu.lv); }
       }, "Play ▶") : el("button", { class: "btn big", type: "button", onclick: warmupMenu }, "Warm-ups 🏃"));
 
     mount(el("div", { class: "map-screen" }, topbar(), el("main", { class: "map-main" }, hero, mapEl, footer())));
@@ -3080,6 +3146,10 @@
         save(); sfx("win");
         setFb(fb, "good", "Welcome back! World " + w.num + " is unlocked.");
         setTimeout(function () { if (S.character) goMap(); else chooseCharacter(false); }, 1100);
+      } else if (C.finishCode && code === C.finishCode.join("")) {
+        S.finishOpen = true; save(); sfx("win");
+        setFb(fb, "good", "The Finish Line is open! 🏆");
+        setTimeout(function () { if (S.character) goMap(); else chooseCharacter(false); }, 1100);
       } else if (code === C.ks4Code.join("")) {
         S.ks4 = true; save(); sfx("win");
         setFb(fb, "good", "Secret world unlocked! 🔓");
@@ -3159,6 +3229,14 @@
       el("div", { class: "row wrap" },
         el("button", { class: "btn small", type: "button", onclick: function () { if (S.startLine && !S.startLine.skipped) { m.close(); startLineReview(); } else toast("No Start Line results on this laptop"); } }, "Show results"),
         act("Mark as done", function () { if (!startDone()) S.startLine = { done: true, skipped: true, date: new Date().toISOString() }; S.unlockedWorld = Math.max(S.unlockedWorld || 0, 1); })),
+      el("p", { class: "set-label" }, "Finish Line (week 10)"),
+      el("div", { class: "row wrap" },
+        act("Open the Finish Line", function () { S.finishOpen = true; }),
+        el("button", { class: "btn small", type: "button", onclick: function () {
+          if (finishDone()) { m.close(); mount(el("main", { class: "screen sl" }, el("p", { class: "kicker" }, "🏆 Finish Line"), el("h1", null, "Finish Line results"),
+            finishCard(S.finishLine, S.startLine), el("div", { class: "row center" }, el("button", { class: "btn big lime", type: "button", onclick: goMap }, "Back to map 🗺️")), footer())); }
+          else toast("No Finish Line results on this laptop yet.");
+        } }, "See Finish Line results")),
       el("p", { class: "set-label" }, "Progress emails"),
       el("p", { class: "small" }, "Pupils' Send my progress emails go to this address. It's saved on this laptop only."),
       el("div", { class: "row wrap" }, emailIn, el("button", { class: "btn small", type: "button", onclick: function () {
@@ -3297,7 +3375,19 @@
     lines.push("Sent: " + shortDate(null, true));
     if (ch) lines.push("Character: " + ch.name);
     lines.push("Level: " + diff().label);
-    lines.push("Start Line: " + (!sl || !sl.done ? "not done yet" : sl.skipped ? "skipped (" + shortDate(sl.date) + ")" : "done " + shortDate(sl.date) + ", score " + sl.total + " out of 13"));
+    var CONF_NAMES = { good: "good with computers", like: "likes computers", safe: "safe online", job: "wants a tech job" };
+    function confText(c) {
+      var t = C.startLine.confidence.map(function (x) { return CONF_NAMES[x.id] + " " + ((c || {})[x.id] || "?"); }).join(", ");
+      return t.charAt(0).toUpperCase() + t.slice(1);
+    }
+    function confVals(c) { return C.startLine.confidence.map(function (x) { return (c || {})[x.id] || ""; }); }
+    var putOff = (sl && sl.putOff || []).map(function (id) { var x = C.startLine.putOff.filter(function (q) { return q.id === id; })[0]; return x ? x.t : id; });
+    var hadStart = sl && sl.done && !sl.skipped, fl = S.finishLine;
+    lines.push("Start Line: " + (!sl || !sl.done ? "not done yet" : sl.skipped ? "skipped (" + shortDate(sl.date) + ")" :
+      "done " + shortDate(sl.date) + ". Skills " + sl.skills + "/5, knowledge " + sl.knowledge + "/8, total " + sl.total + "/13. " +
+      confText(sl.conf) + " (1 to 3). Puts them off: " + (putOff.length ? putOff.join(", ") : "nothing picked") + "."));
+    if (fl && fl.done) lines.push("Finish Line: done " + shortDate(fl.date) + ". Skills " + fl.skills + "/5, knowledge " + fl.knowledge + "/8, total " + fl.total + "/13" +
+      (hadStart ? (fl.total === sl.total ? " (same as the Start Line)" : " (" + (fl.total > sl.total ? "+" : "") + (fl.total - sl.total) + " since the Start Line)") : "") + ". " + confText(fl.conf) + ".");
     lines.push("");
     C.worlds.forEach(function (w) {
       var parts = [], sides = 0;
@@ -3322,8 +3412,17 @@
     lines.push("KS4 Taster: " + (!S.ks4 ? "not open yet" : kn + " of " + C.ks4.missions.length + " tasters") +
       ((S.ks4plan || []).length ? ", units picked: " + S.ks4plan.join(", ") : ""));
     lines.push("");
-    lines.push("For the class tracker: paste the next line into this pupil's World 1 Level 1 cell.");
+    lines.push("For the class tracker: click the cell named, then paste the line under it.");
+    if (hadStart) {
+      lines.push("Start Line Skills /5 cell:");
+      lines.push([sl.skills, sl.knowledge].concat(confVals(sl.conf), [putOff.join(", ") || "nothing picked"]).join("\t"));
+    }
+    lines.push("World 1 Level 1 stars cell:");
     lines.push(row.join("\t"));
+    if (fl && fl.done) {
+      lines.push("Finish Line Skills /5 cell:");
+      lines.push([fl.skills, fl.knowledge].concat(confVals(fl.conf)).join("\t"));
+    }
     return lines.join("\n");
   }
   function progressBtn() {
