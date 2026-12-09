@@ -279,13 +279,28 @@
   function totalBadges() { return Object.keys(S.bosses).filter(function (k) { return S.bosses[k]; }).length; }
   function worldOpen(w) { return (S.unlockedWorld || 0) >= w.num; }
   function startDone() { return !!(S.startLine && S.startLine.done); }
+  function nextMissionOf(lv) {
+    var d = S.levels[lv.id];
+    return lv.missions.filter(function (m) { return !(d && d.missions && d.missions[m.id]); })[0] || null;
+  }
+  function hasProgress(lv) {
+    var d = S.levels[lv.id];
+    return !!d && (!!d.side || Object.keys(d.missions || {}).some(function (k) { return d.missions[k]; }));
+  }
   function nextUp() {
     if (!startDone()) return { kind: "start" };
     for (var i = 0; i < C.worlds.length; i++) {
       var w = C.worlds[i];
       if (!worldOpen(w) || w.status !== "open") break;
       for (var j = 0; j < w.levels.length; j++) {
-        if (!passed(w, w.levels[j])) return { kind: "level", w: w, lv: w.levels[j] };
+        var lv = w.levels[j];
+        if (passed(w, lv)) continue;
+        // Finish the last level's missions first, unless the pupil has already started this one
+        var prev = w.levels[j - 1];
+        if (prev && !prev.boss && !(S.skipped && S.skipped[prev.id]) && nextMissionOf(prev) && !hasProgress(lv)) {
+          return { kind: "level", w: w, lv: prev, m: nextMissionOf(prev) };
+        }
+        return { kind: "level", w: w, lv: lv, m: nextMissionOf(lv) };
       }
       if (S.bosses[w.id] && !S.reviewDone[w.id]) return { kind: "review", w: w };
     }
@@ -740,7 +755,7 @@
     var hero = el("div", { class: "map-hero" },
       el("span", { class: "hero-char emoji" }, character().emoji),
       el("div", { class: "hero-text" },
-        el("p", { class: "kicker" }, "Next up"),
+        el("p", { class: "kicker" }, "Next up" + (nu && nu.kind === "level" && nu.m && !nu.lv.boss ? " · Mission " + (nu.lv.missions.indexOf(nu.m) + 1) : "")),
         el("h1", null, nu ? (nu.kind === "start" ? "The Start Line" : nu.kind === "review" ? "Fix-it round 🛠️" : nu.lv.title) : "You're all caught up! 🎉"),
         startDone() ? el("button", { class: "linkish", type: "button", onclick: progressScreen }, "📤 Send my progress to my teacher") : null),
       nu ? el("button", {
@@ -883,18 +898,15 @@
     var justCleared = !isSide && !wasCleared && nowCleared;
     var nextLv = w.levels[w.levels.indexOf(lv) + 1] || null;
     var nextIdx = w.levels.indexOf(lv) + 1;
-    var unlockedNow = justCleared && nextLv && levelOpen(w, nextIdx);
-    var buttons;
-    if (unlockedNow) {
-      buttons = [
-        el("button", { class: "btn big lime", type: "button", onclick: function () { if (nextLv.boss) { goMap(); bossIntro(w, nextLv); } else { goMap(); openLevel(w, nextLv); } } }, (nextLv.boss ? "Face the boss ⚔️" : "Next level ▶")),
-        nextM ? el("button", { class: "btn ghost", type: "button", onclick: function () { runMission(w, lv, nextM, false); } }, "Mission " + (lv.missions.indexOf(nextM) + 1) + " for ⭐⭐⭐") : null,
-        el("button", { class: "btn ghost", type: "button", onclick: goMap }, "Back to map 🗺️")];
-    } else {
-      buttons = [
-        nextM && !isSide ? el("button", { class: "btn big lime", type: "button", onclick: function () { runMission(w, lv, nextM, false); } }, "Next mission ▶") : null,
-        el("button", { class: "btn " + (nextM && !isSide ? "ghost" : "big lime"), type: "button", onclick: goMap }, "Back to map 🗺️")];
-    }
+    var nextOpen = !!nextLv && levelOpen(w, nextIdx);
+    var unlockedNow = justCleared && nextOpen;
+    function goNextLevel() { goMap(); if (nextLv.boss) bossIntro(w, nextLv); else openLevel(w, nextLv); }
+    var primary = nextM
+      ? el("button", { class: "btn big lime", type: "button", onclick: function () { runMission(w, lv, nextM, false); } }, "Next mission ▶")
+      : nextOpen ? el("button", { class: "btn big lime", type: "button", onclick: goNextLevel }, nextLv.boss ? "Face the boss ⚔️" : "Next level ▶") : null;
+    var sideBtn = !nextM && !isSide && lv.side && !d.side && passed(w, lv)
+      ? el("button", { class: "btn", type: "button", onclick: function () { runMission(w, lv, lv.side, true); } }, "💎 Side quest") : null;
+    var buttons = [primary, sideBtn, el("button", { class: "btn " + (primary ? "ghost" : "big lime"), type: "button", onclick: goMap }, "Back to map 🗺️")];
     mount(el("main", { class: "celebrate" },
       el("div", { class: "big-emoji pop emoji" }, isSide ? "💎" : "⭐"),
       el("h1", null, isSide ? "Side quest complete!" : "Mission complete!"),
@@ -902,7 +914,8 @@
       isSide ? null : starRow(starsFor(lv), lv.missions.length),
       justCleared ? el("div", { class: "banner good" }, "🎉 Level cleared!" +
         (unlockedNow ? " 🔓 " + (nextLv.boss ? "The boss is now open." : nextLv.title + " is now open.") : "") +
-        (lv.side ? " The side quest is open too." : "")) : null,
+        (lv.side ? " The side quest is open too." : "") +
+        (nextM ? " Do Mission " + (lv.missions.indexOf(nextM) + 1) + " next for ⭐⭐⭐." : "")) : null,
       el("div", { class: "row center" }, buttons),
       footer()));
     confetti(45);
@@ -1058,6 +1071,7 @@
         el("div", { class: "banner good" }, "🎓 You've finished every world!" + (ks4Now ? " The KS4 secret world is now open on the map." : "")),
       el("div", { class: "row center" },
         el("button", { class: "btn big yellow", type: "button", onclick: function () { certificateScreen(w); } }, "📜 Get your certificate"),
+        nextW && nextW.levels.length ? el("button", { class: "btn big lime", type: "button", onclick: function () { goMap(); openLevel(nextW, nextW.levels[0]); } }, "Next world ▶") : null,
         w.career ? el("button", { class: "btn", type: "button", onclick: function () { careerScreen(w); } }, "💼 Career Mode") : null,
         el("button", { class: "btn ghost", type: "button", onclick: goMap }, "Back to map 🗺️")),
       w.career ? el("p", { class: "small center" }, "💼 Career Mode is open: do a real job as a " + w.career.title + " in " + w.career.app + ".") : null,
@@ -3182,7 +3196,10 @@
           el("p", { class: "lead" }, all ? "You've tried every taster. You're KS4 Ready!" : "On to the next taster."),
           el("div", { class: "row center" },
             all ? el("button", { class: "btn big yellow", type: "button", onclick: function () { certificateScreen(ks4World()); } }, "📜 Get your KS4 Ready certificate") : null,
-            el("button", { class: "btn big lime", type: "button", onclick: ks4Screen }, all ? "Back to the KS4 Taster" : "Next taster ▶"))),
+            el("button", { class: "btn big lime", type: "button", onclick: function () {
+              var nxt = (C.ks4.missions || []).filter(function (m) { return !ks4Data()[m.id]; })[0];
+              if (nxt) runKs4(nxt); else ks4Screen();
+            } }, all ? "Back to the KS4 Taster" : "Next taster ▶"))),
         footer())));
       confetti(all ? 120 : 50);
     });
