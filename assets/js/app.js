@@ -627,6 +627,7 @@
       picker,
       summaryCard(S.startLine),
       el("div", { class: "row center" }, el("button", { class: "btn big lime", type: "button", onclick: goMap }, "Go to the map 🗺️")),
+      progressBtn(),
       footer()));
     confetti(90);
   }
@@ -917,6 +918,7 @@
         (lv.side ? " The side quest is open too." : "") +
         (nextM ? " Do Mission " + (lv.missions.indexOf(nextM) + 1) + " next for ⭐⭐⭐." : "")) : null,
       el("div", { class: "row center" }, buttons),
+      progressBtn(),
       footer()));
     confetti(45);
     var token = app.firstChild;
@@ -1032,6 +1034,7 @@
       el("div", { class: "row center" },
         el("button", { class: "btn big lime", type: "button", onclick: function () { runReview(w); } }, "Start the fix-it round 🛠️"),
         el("button", { class: "btn ghost", type: "button", onclick: goMap }, "Back to map 🗺️")),
+      progressBtn(),
       footer()));
     confetti(60);
   }
@@ -1074,7 +1077,8 @@
         nextW && nextW.levels.length ? el("button", { class: "btn big lime", type: "button", onclick: function () { goMap(); openLevel(nextW, nextW.levels[0]); } }, "Next world ▶") : null,
         w.career ? el("button", { class: "btn", type: "button", onclick: function () { careerScreen(w); } }, "💼 Career Mode") : null,
         el("button", { class: "btn ghost", type: "button", onclick: goMap }, "Back to map 🗺️")),
-      w.career ? el("p", { class: "small center" }, "💼 Career Mode is open: do a real job as a " + w.career.title + " in " + w.career.app + ".") : null,
+      progressBtn(),
+      w.career ? el("p", { class: "small center" }, "💼 Career Mode is open: do a real job as " + aOrAn(w.career.title) + w.career.title + " in " + w.career.app + ".") : null,
       footer()));
     confetti(140);
   }
@@ -1197,6 +1201,7 @@
       el("h2", { class: "q-text" }, "Tick each one when you've done it"),
       list,
       el("div", { class: "row center" }, doneBtn, el("button", { class: "btn ghost", type: "button", onclick: goMap }, "Back to map 🗺️")),
+      progressBtn(),
       footer())));
     drawCertificate(canvas, "", w);
     setTimeout(function () { input.focus(); }, 60);
@@ -1251,6 +1256,7 @@
       list(last, steps.length + extra.length),
       el("div", { class: "row center" }, finishBtn, el("button", { class: "btn ghost", type: "button", onclick: goMap }, "Back to map 🗺️")),
       fb,
+      progressBtn(),
       footer())));
   }
 
@@ -3199,7 +3205,8 @@
             el("button", { class: "btn big lime", type: "button", onclick: function () {
               var nxt = (C.ks4.missions || []).filter(function (m) { return !ks4Data()[m.id]; })[0];
               if (nxt) runKs4(nxt); else ks4Screen();
-            } }, all ? "Back to the KS4 Taster" : "Next taster ▶"))),
+            } }, all ? "Back to the KS4 Taster" : "Next taster ▶")),
+          progressBtn()),
         footer())));
       confetti(all ? 120 : 50);
     });
@@ -3319,6 +3326,11 @@
     lines.push(row.join("\t"));
     return lines.join("\n");
   }
+  function progressBtn() {
+    return el("div", { class: "row center progress-row" },
+      el("button", { class: "btn progress-btn", type: "button", onclick: progressScreen }, "📤 Send my progress to my teacher"));
+  }
+  function aOrAn(word) { return /^[aeiou]/i.test(word) ? "an " : "a "; }
   function progressScreen() {
     var text = progressReport(), to = teacherEmail(), touch = isTouch();
     var fb = feedbackEl();
