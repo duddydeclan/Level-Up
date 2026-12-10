@@ -696,7 +696,7 @@ window.LU_CONTENT = {
           missions: [
             {
               id: "m1", type: "watch", title: "What is a digital image?", e: ["Explore"],
-              video: null,
+              video: "clips/w3l1-m1.mp4", poster: "clips/w3l1-m1.jpg",
               cards: [
                 { pic: "📷🖼️", text: "A digital image is a picture stored on a computer. Photos, drawings and screenshots are all digital images." },
                 { pic: "🟥🟩🟦", text: "Every digital image is made of tiny squares of colour called PIXELS." },
