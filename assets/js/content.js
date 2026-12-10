@@ -505,7 +505,7 @@ window.LU_CONTENT = {
           missions: [
             {
               id: "m1", type: "watch", title: "Social media and you", e: ["Exchange"],
-              video: null,
+              video: "clips/w2l2-m1.mp4", poster: "clips/w2l2-m1.jpg",
               cards: [
                 { pic: "📱", text: "Social media means apps and sites where you share, post and chat with other people." },
                 { pic: "🔞", text: "Most social media apps say you must be at least 13 to have an account." },
