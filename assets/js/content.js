@@ -262,7 +262,7 @@ window.LU_CONTENT = {
           missions: [
             {
               id: "m1", type: "watch", title: "Files and folders", e: ["Explore", "Exhibit"],
-              video: null,
+              video: "clips/w1l2-m1.mp4", poster: "clips/w1l2-m1.jpg",
               cards: [
                 { pic: "📄🖼️🎵🎬", text: "Everything you save is a FILE. A photo, a song, a video or a document." },
                 { pic: "📁", text: "A FOLDER is a box that holds files, so they don't get lost." },
