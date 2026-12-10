@@ -332,7 +332,7 @@ window.LU_CONTENT = {
           missions: [
             {
               id: "m1", type: "watch", title: "Save it, undo it", e: ["Exhibit"],
-              video: null,
+              video: "clips/w1l3-m1.mp4", poster: "clips/w1l3-m1.jpg",
               cards: [
                 { pic: "💾", text: "SAVE keeps your work. If you don't save, it can vanish." },
                 { pic: "⌨️", text: "Shortcut: hold Ctrl and tap S to save. Do it often!" },
