@@ -440,7 +440,7 @@ window.LU_CONTENT = {
           missions: [
             {
               id: "m1", type: "watch", title: "Staying safe online", e: ["Exchange"],
-              video: null,
+              video: "clips/w2l1-m1.mp4", poster: "clips/w2l1-m1.jpg",
               cards: [
                 { pic: "🛡️", text: "E-Safety means Electronic Safety: staying safe and smart when you use the internet." },
                 { pic: "🔒", text: "Keep personal information private. That means your address, phone number, school and passwords." },
