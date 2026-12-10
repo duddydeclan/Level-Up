@@ -568,7 +568,7 @@ window.LU_CONTENT = {
           missions: [
             {
               id: "m1", type: "watch", title: "Fakes, scams and malware", e: ["Explore", "Evaluate"],
-              video: null,
+              video: "clips/w2l3-m1.mp4", poster: "clips/w2l3-m1.jpg",
               cards: [
                 { pic: "📰", text: "Fake news is a story that isn't true. It's made to trick you or to get clicks." },
                 { pic: "🎁", text: "Clickbait uses shocking headlines or free prizes. If it looks too good to be true, it probably is." },
