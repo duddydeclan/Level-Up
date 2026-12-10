@@ -758,7 +758,7 @@ window.LU_CONTENT = {
           missions: [
             {
               id: "m1", type: "watch", title: "What makes a good poster?", e: ["Express", "Evaluate"],
-              video: null,
+              video: "clips/w3l2-m1.mp4", poster: "clips/w3l2-m1.jpg",
               cards: [
                 { pic: "🎯👀", text: "Every poster has a PURPOSE, why it was made, and an AUDIENCE, who it's for." },
                 { pic: "🔠", text: "Make the headline BIG and bold, so people can read it from across the room." },
