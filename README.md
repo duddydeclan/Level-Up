@@ -1,6 +1,6 @@
 # Level Up
 
-A game-style ICT learning platform for KS3 pupils. Pupils travel a video game map over a ten week term: a Start Line check, four worlds of short missions (Know Your Kit, Safe Online, Create, Numbers) and a KS4 preview world.
+A game-style ICT learning platform for KS3 pupils. Pupils travel a video game map over a ten-week term: a Start Line check, five worlds of short missions (Know Your Kit, Safe Online, Create, Numbers, Code & AI), a Finish Line check and a KS4 Taster world.
 
 ## Pages
 
@@ -12,7 +12,8 @@ A game-style ICT learning platform for KS3 pupils. Pupils travel a video game ma
 
 - `index.html` loads the app.
 - `assets/js/content.js` holds everything pupils see: worlds, levels, missions, questions and codes. New worlds are added here.
-- `assets/js/app.js` is the engine: map, Start Line, mission types (watch, quiz, sort, label, match, practical, shortcut keys, boss), warm-ups, settings and the teacher menu.
+- `assets/js/app.js` is the engine: map, Start and Finish Lines, mission types (watch with quest intro clips, quiz, sort, label, match, practical, shortcut keys, spot the mistakes, put in order, photo editor, poster maker, practice spreadsheet, robot coding, teach the AI, boss), Career Mode, certificates, progress emails, warm-ups, settings and the teacher menu.
+- `clips/` holds the quest intro videos.
 - `assets/css/levelup.css` is the look.
 - `teacher/` shows the picture codes, CCEA mapping and voiceover scripts, read straight from the content file.
 - `test/` is the laptop check.
