@@ -196,7 +196,7 @@ window.LU_CONTENT = {
           missions: [
             {
               id: "m1", type: "watch", title: "What's in a computer?", e: ["Explore"],
-              video: "clips/w1l1-m1.mp4", poster: "clips/w1l1-m1.jpg",
+              video: "clips/w1l1-m1.mp4?v=2", poster: "clips/w1l1-m1.jpg?v=2",
               cards: [
                 { pic: "💻📱🎮", text: "A computer is any machine that takes information in, works on it, and gives something back." },
                 { pic: "⌨️🖱️🎤📷", text: "INPUT devices put information IN. Keyboard, mouse, microphone and webcam." },
