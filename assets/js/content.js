@@ -166,6 +166,15 @@ window.LU_CONTENT = {
       ocn: "IT User Fundamentals",
       code: ["🚀", "🐶", "🌈"],
       intro: "Get to know the machine: its parts, your files and the shortcuts that make you fast.",
+      // What pupils can do by the end of the world: 2 "I can" statements per level
+      learnt: [
+        { lv: "w1l1", t: "I can name input, output and storage devices." },
+        { lv: "w1l1", t: "I can label the parts of a laptop." },
+        { lv: "w1l2", t: "I can sort files into folders and give them good names." },
+        { lv: "w1l2", t: "I can make my own folder for my work." },
+        { lv: "w1l3", t: "I can save, undo, copy and paste with shortcuts." },
+        { lv: "w1l3", t: "I know when to use Save and when to use Save As." }
+      ],
       career: {
         title: "IT Technician", icon: "🛠️", app: "Microsoft Word", e: ["Express", "Exhibit"],
         brief: "New pupils keep asking how the laptops work. Make them a one-page help sheet.",
@@ -408,6 +417,15 @@ window.LU_CONTENT = {
       id: "w2", num: 2, name: "Safe Online", icon: "🛡️", colour: "#7CFF6B", status: "open",
       ocn: "Being Safe and Responsible Online", code: ["⚽", "🍩", "⭐"],
       intro: "Passwords, group chats, fake news and scams. Stay safe and smart online.",
+      // What pupils can do by the end of the world: 2 "I can" statements per level
+      learnt: [
+        { lv: "w2l1", t: "I can make a strong password and keep it to myself." },
+        { lv: "w2l1", t: "I know which personal details to keep private." },
+        { lv: "w2l2", t: "I know what to do if someone is nasty to me online." },
+        { lv: "w2l2", t: "I know that what I post can stay online for years." },
+        { lv: "w2l3", t: "I can spot the signs of a scam." },
+        { lv: "w2l3", t: "I know what malware is and how to protect my device." }
+      ],
       career: {
         title: "Online Safety Officer", icon: "🛡️", app: "Microsoft PowerPoint", e: ["Express", "Exchange", "Exhibit"],
         brief: "A P7 class starts secondary school soon. Make 3 slides that teach them how to stay safe online.",
@@ -666,6 +684,15 @@ window.LU_CONTENT = {
       id: "w3", num: 3, name: "Create", icon: "🎨", colour: "#FFD23F", status: "open",
       ocn: "Imaging Software Tools", code: ["🎮", "🚀", "🎧"],
       intro: "Edit photos, make a poster and a 15-second video.",
+      // What pupils can do by the end of the world: 2 "I can" statements per level
+      learnt: [
+        { lv: "w3l1", t: "I know that digital images are made of pixels." },
+        { lv: "w3l1", t: "I can crop, rotate, flip and brighten a photo." },
+        { lv: "w3l2", t: "I can make a poster that says what, where and when." },
+        { lv: "w3l2", t: "I can pick colours that make text easy to read." },
+        { lv: "w3l3", t: "I can plan a short video with a storyboard." },
+        { lv: "w3l3", t: "I know how to trim a video and export it." }
+      ],
       career: {
         title: "Graphic Designer", icon: "🎨", app: "Adobe Express", e: ["Express", "Evaluate", "Exhibit"],
         brief: "A youth club wants a poster for its games night. Design it in Adobe Express.",
@@ -952,6 +979,15 @@ window.LU_CONTENT = {
       id: "w4", num: 4, name: "Numbers", icon: "📊", colour: "#FF9F43", status: "open",
       ocn: "Spreadsheet Software", code: ["🌈", "🍕", "🐶"],
       intro: "League tables, budgets and your first formulas.",
+      // What pupils can do by the end of the world: 2 "I can" statements per level
+      learnt: [
+        { lv: "w4l1", t: "I can find a cell by its name, like B3." },
+        { lv: "w4l1", t: "I can tell text, numbers and formulas apart." },
+        { lv: "w4l2", t: "I can sort a table so the biggest comes first." },
+        { lv: "w4l2", t: "I can make a bar chart and read it." },
+        { lv: "w4l3", t: "I can write formulas that add and take away." },
+        { lv: "w4l3", t: "I can use SUM to add up a list of numbers." }
+      ],
       career: {
         title: "Event Planner", icon: "📋", app: "Microsoft Excel", e: ["Explore", "Express", "Exhibit"],
         brief: "Your class has £100 for an end-of-term trip. Plan the budget in Excel.",
@@ -1255,6 +1291,15 @@ window.LU_CONTENT = {
       id: "w5", num: 5, name: "Code & AI", icon: "🤖", colour: "#C77DFF", status: "open",
       ocn: "Coding and programming", body: "AQA Unit Award Scheme", code: ["🍕", "🎮", "⚽"],
       intro: "Think like a robot, code a robot, then find out how AI really learns.",
+      // What pupils can do by the end of the world: 2 "I can" statements per level
+      learnt: [
+        { lv: "w5l1", t: "I can put steps in the right order to make an algorithm." },
+        { lv: "w5l1", t: "I can find and fix bugs in a set of instructions." },
+        { lv: "w5l2", t: "I can code a robot by snapping blocks together." },
+        { lv: "w5l2", t: "I can use a loop to repeat steps." },
+        { lv: "w5l3", t: "I know that AI learns from examples." },
+        { lv: "w5l3", t: "I know AI can be wrong, so I check its answers." }
+      ],
       career: {
         title: "AI Prompt Engineer", icon: "🧠", app: "Adobe Express (Generate image)", e: ["Explore", "Express", "Evaluate"],
         brief: "A games company wants ideas for a new game character. Use AI to make them, then check its work.",
@@ -1574,6 +1619,12 @@ window.LU_CONTENT = {
     title: "KS4 Taster",
     intro: "This is what ICT could look like in Years 11 and 12. Try all 4 tasters to get your KS4 Ready certificate.",
     unitsIntro: "These are real units of the OCN NI Level 1 Award in Information Technology Applications. The ones you've tried in Level Up have a tick.",
+    learnt: [
+      { m: "k1", t: "I know what ICT courses I could take at KS4." },
+      { m: "k2", t: "I've picked the units I'd most like to study." },
+      { m: "k3", t: "I can match ICT jobs to what they do." },
+      { m: "k4", t: "I've tried questions from real KS4 units." }
+    ],
     missions: [
       {
         id: "k1", icon: "🎓", type: "watch", title: "What's next at KS4?", e: ["Explore"],
