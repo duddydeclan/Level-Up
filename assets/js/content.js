@@ -168,7 +168,7 @@ window.LU_CONTENT = {
       intro: "Get to know the machine: its parts, your files and the shortcuts that make you fast.",
       career: {
         title: "IT Technician", icon: "🛠️", app: "Microsoft Word", e: ["Express", "Exhibit"],
-        brief: "New pupils keep asking how the laptops work. Make them a one page help sheet.",
+        brief: "New pupils keep asking how the laptops work. Make them a one-page help sheet.",
         steps: [
           "Open Word and start a blank document.",
           "Type the title My Laptop Help Sheet. Make it big and bold.",
@@ -477,8 +477,8 @@ window.LU_CONTENT = {
                 { q: "How long should a strong password be?", a: "At least 12 characters", w: ["As short as possible", "Just your first name", "3 letters"], hint: "Longer passwords are harder to crack." },
                 { q: "Should you use the same password for everything?", a: "No, use a different one for each account", w: ["Only for games", "Yes, it's easier to remember", "Yes, if it has a number in it"], hint: "If one gets leaked, the others stay safe." },
                 { q: "Which is the best tip for a strong password?", a: "Use three random words", w: ["Use 123456", "Use your name and birthday", "Use your pet's name"], hint: "Random words are easy for you to remember and hard for others to guess." },
-                { q: "Your mate asks for your password to help you level up. What do you do?", a: "Say no. Passwords stay private", w: ["Write it on your hand", "Post it in the group chat", "Give it to them"], hint: "Even friends fall out. Keep it to yourself." },
-                { q: "What is two-step verification (2FA)?", a: "A second check, like a code sent to your phone", w: ["A game mode", "A type of virus", "A second password you tell friends"], hint: "It's an extra lock on top of your password.", spicy: true }
+                { q: "Your mate asks for your password to help you level up. What do you do?", a: "Say no and keep it private", w: ["Write it on your hand", "Post it in the group chat", "Give it to them"], hint: "Even friends fall out. Keep it to yourself." },
+                { q: "What is two-factor authentication (2FA)?", a: "A second check, like a code sent to your phone", w: ["A game mode", "A type of virus", "A second password you tell friends"], hint: "It's an extra lock on top of your password.", spicy: true }
               ]
             }
           ],
@@ -543,7 +543,7 @@ window.LU_CONTENT = {
                 { q: "Someone you only know online asks to meet up. What do you do?", a: "Say no and tell an adult you trust", w: ["Send them your address", "Go on your own", "Go, but take a friend"], hint: "People online aren't always who they say they are." },
                 { q: "A friend sends you an embarrassing photo of someone else. What should you do?", a: "Don't share it, and tell them it's not OK", w: ["Save it for later", "Post it on your story", "Share it in the group chat"], hint: "How would you feel if it was you?" },
                 { q: "What does oversharing mean?", a: "Posting too much personal information", w: ["Sharing a pizza", "Posting nothing at all", "Using lots of emojis"], hint: "It's about giving away too much about yourself." },
-                { q: "Which of the 5 P's means: only use your first name?", a: "Profile", w: ["Positive", "Permission", "Protect"], hint: "It's about what goes on your account page.", spicy: true },
+                { q: "What's the safest name to show on your profile?", a: "Just your first name", w: ["Your full name and school", "Your home address", "Your phone number"], hint: "A stranger shouldn't be able to find you from it.", spicy: true },
                 { q: "What is catfishing?", a: "Pretending to be someone else online to trick people", w: ["Fishing with a cat", "Posting cat videos", "Blocking someone"], hint: "A fake profile is part of it.", spicy: true }
               ]
             }
@@ -588,7 +588,7 @@ window.LU_CONTENT = {
               prompt: "This is a pretend web page. Find the red flags.",
               flags: [
                 { id: "url", label: "Strange web address", why: "It ends in .shop and starts with http, not https. Real news sites don't look like this." },
-                { id: "headline", label: "Too good to be true", why: "A free console for one simple trick, with lots of !!! is classic clickbait." },
+                { id: "headline", label: "Too good to be true", why: "A free console for one simple trick, with lots of !!!, is classic clickbait." },
                 { id: "timer", label: "Rushing you", why: "Scammers add a countdown so you act before you think." },
                 { id: "form", label: "Asks for private details", why: "A real competition would never ask for your password." },
                 { id: "spelling", label: "Spelling mistake", why: "CLIK is spelt wrong. Mistakes are a big warning sign." }
@@ -665,7 +665,7 @@ window.LU_CONTENT = {
     {
       id: "w3", num: 3, name: "Create", icon: "🎨", colour: "#FFD23F", status: "open",
       ocn: "Imaging Software Tools", code: ["🎮", "🚀", "🎧"],
-      intro: "Edit photos, make a poster and a 15 second video.",
+      intro: "Edit photos, make a poster and a 15-second video.",
       career: {
         title: "Graphic Designer", icon: "🎨", app: "Adobe Express", e: ["Express", "Evaluate", "Exhibit"],
         brief: "A youth club wants a poster for its games night. Design it in Adobe Express.",
@@ -864,7 +864,7 @@ window.LU_CONTENT = {
                   { t: "Title: PENALTY!", pic: "🔤" },
                   { t: "Wide shot: the goal and the keeper", pic: "🥅" },
                   { t: "Close-up: the ball on the spot", pic: "⚽" },
-                  { t: "The run up and the shot", pic: "🏃" },
+                  { t: "The run-up and the shot", pic: "🏃" },
                   { t: "The ball hits the back of the net", pic: "💥" },
                   { t: "The end: GOAL!", pic: "🎉" }
                 ] },
@@ -881,7 +881,7 @@ window.LU_CONTENT = {
                   { t: "Wide shot: a pot of soil on the windowsill", pic: "🌿" },
                   { t: "Close-up: pushing the seed into the soil", pic: "🌰" },
                   { t: "Watering the pot", pic: "💧" },
-                  { t: "Speeded up: the shoot grows", pic: "🌱" },
+                  { t: "Sped up: the shoot grows", pic: "🌱" },
                   { t: "The end: a giant sunflower", pic: "🌻" }
                 ] }
               ],
@@ -901,8 +901,8 @@ window.LU_CONTENT = {
             }
           ],
           side: {
-            id: "side", type: "practical", title: "Make a 15 second video", e: ["Express", "Exhibit"],
-            intro: "Make a real 15 second video. Film objects, not people. Tick each step when you've done it.",
+            id: "side", type: "practical", title: "Make a 15-second video", e: ["Express", "Exhibit"],
+            intro: "Make a real 15-second video. Film objects, not people. Tick each step when you've done it.",
             steps: [
               "Plan 3 to 5 shots in a storyboard. Draw them or write them down.",
               "Film each shot. Film objects, not faces.",
@@ -910,7 +910,7 @@ window.LU_CONTENT = {
               "Trim it to about 15 seconds and add a title.",
               "Export it and save it in your Level Up folder."
             ],
-            introTouch: "Make a real 15 second video. Film objects, not people. Tick each step when you've done it.",
+            introTouch: "Make a real 15-second video. Film objects, not people. Tick each step when you've done it.",
             stepsTouch: [
               "Plan 3 to 5 shots in a storyboard. Draw them or write them down.",
               "Film each shot with the camera app. Film objects, not faces.",
@@ -932,7 +932,7 @@ window.LU_CONTENT = {
                 { q: "The tiny squares that make up a digital image are called...", a: "Pixels", w: ["Bytes", "Bricks", "Folders"], hint: "Pic + el." },
                 { q: "Which tool cuts away the edges of a photo?", a: "✂️ Crop", w: ["🔄 Rotate", "↔️ Flip", "☀️ Brightness"], hint: "Think scissors." },
                 { q: "A photo is on its side. You should...", a: "Rotate it", w: ["Crop it", "Print it", "Make it darker"], hint: "Turn it round." },
-                { q: "Flip makes a picture...", a: "Mirror the other way", w: ["Turn upside down", "Get bigger", "Go black and white"], hint: "Like looking in a mirror." },
+                { q: "Flip makes a picture...", a: "Face the other way, like a mirror", w: ["Turn upside down", "Get bigger", "Go black and white"], hint: "Like looking in a mirror." },
                 { q: "Before you use a photo from the internet, you should...", a: "Check you're allowed to use it", w: ["Crop out the name", "Change the colours", "Just use it"], hint: "Photos belong to the person who took them." },
                 { q: "A poster's AUDIENCE is...", a: "The people it's for", w: ["The person who made it", "The font", "The printer"], hint: "Who will read it?" },
                 { q: "Which colours are easiest to read?", a: "Dark text on a light background", w: ["Yellow text on white", "Red text on green", "Grey text on grey"], hint: "Lots of difference between them." },
@@ -954,7 +954,7 @@ window.LU_CONTENT = {
       intro: "League tables, budgets and your first formulas.",
       career: {
         title: "Event Planner", icon: "📋", app: "Microsoft Excel", e: ["Explore", "Express", "Exhibit"],
-        brief: "Your class has £100 for an end of term trip. Plan the budget in Excel.",
+        brief: "Your class has £100 for an end-of-term trip. Plan the budget in Excel.",
         steps: [
           "Open Excel and start a blank workbook.",
           "In A1 type Item. In B1 type Cost.",
@@ -1164,7 +1164,7 @@ window.LU_CONTENT = {
             },
             {
               id: "m2", type: "sheet", title: "Party budget", e: ["Explore", "Express"],
-              prompt: "You have £50 for an end of term party. Use formulas to check the budget.",
+              prompt: "You have £50 for an end-of-term party. Use formulas to check the budget.",
               grid: [
                 ["Item", "Cost"],
                 ["Pizza", 12],

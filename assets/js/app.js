@@ -311,7 +311,7 @@
   function topbar() {
     var ch = character();
     return el("header", { class: "topbar" },
-      el("button", { class: "brand", type: "button", "aria-label": "Back to the map", onclick: goMap },
+      el("button", { class: "brand", type: "button", "aria-label": "Level Up: back to the map", onclick: goMap },
         el("span", { class: "brand-logo", html: LOGO }), el("span", { class: "brand-name" }, "LEVEL UP")),
       el("span", { class: "spacer" }),
       ch ? el("span", { class: "pill char-pill", title: "Your character" }, el("span", { class: "emoji" }, ch.emoji), el("span", { class: "hide-narrow" }, " " + ch.name)) : null,
@@ -3136,7 +3136,7 @@
     });
     mount(el("main", { class: "screen center" },
       el("h1", null, "Enter your world code"),
-      el("p", { class: "lead" }, "Your teacher has a 3 picture code for each world. Tap the pictures in order."),
+      el("p", { class: "lead" }, "Your teacher has a 3-picture code for each world. Tap the pictures in order."),
       slots, pad, fb,
       el("div", { class: "row center" },
         el("button", { class: "btn ghost", type: "button", onclick: function () { picked = []; draw(); } }, "Clear"),
@@ -3192,7 +3192,7 @@
       } }, k));
     });
     draw();
-    m = modal(el("div", { class: "center" }, el("h2", null, "🔐 Teacher menu"), el("p", { class: "small" }, "Enter the 4 digit PIN from the teacher page."), dots, pad,
+    m = modal(el("div", { class: "center" }, el("h2", null, "🔐 Teacher menu"), el("p", { class: "small" }, "Enter the 4-digit PIN from the teacher page."), dots, pad,
       el("div", { class: "row center" }, el("button", { class: "btn ghost", type: "button", onclick: function () { m.close(); } }, "Cancel"))));
   }
 
