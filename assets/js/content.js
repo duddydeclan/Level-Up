@@ -867,7 +867,7 @@ window.LU_CONTENT = {
           missions: [
             {
               id: "m1", type: "watch", title: "Making a short video", e: ["Express"],
-              video: null,
+              video: "clips/w3l3-m1.mp4", poster: "clips/w3l3-m1.jpg",
               cards: [
                 { pic: "🎬⏱️", text: "A good short video tells one simple story. 15 seconds is plenty." },
                 { pic: "📝", text: "Plan it first with a STORYBOARD. It's a row of boxes showing each shot in order." },
