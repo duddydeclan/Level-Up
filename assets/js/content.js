@@ -1331,7 +1331,7 @@ window.LU_CONTENT = {
           missions: [
             {
               id: "m1", type: "watch", title: "What is coding?", e: ["Explore"],
-              video: null,
+              video: "clips/w5l1-m1.mp4", poster: "clips/w5l1-m1.jpg",
               cards: [
                 { pic: "💻", text: "Computers can't think for themselves. They follow instructions called CODE." },
                 { pic: "📝", text: "An ALGORITHM is a list of steps to do a job, like a recipe." },
