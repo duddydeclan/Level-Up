@@ -1018,7 +1018,7 @@ window.LU_CONTENT = {
           missions: [
             {
               id: "m1", type: "watch", title: "What is a spreadsheet?", e: ["Explore"],
-              video: null,
+              video: "clips/w4l1-m1.mp4", poster: "clips/w4l1-m1.jpg",
               cards: [
                 { pic: "📊", text: "A SPREADSHEET is a grid for working with numbers. It can do the sums for you." },
                 { pic: "⬇️🔤", text: "COLUMNS go down. Each one has a letter: A, B, C and so on." },
