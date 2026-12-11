@@ -1,14 +1,14 @@
 /* Level Up offline support. © 2026 Declan Duddy. All rights reserved.
    Always tries the internet first so pupils get the latest version,
    and falls back to the saved copy if the Wi-Fi drops. */
-var CACHE = "levelup-v27";
+var CACHE = "levelup-v28";
 var CORE = [
   "./",
   "index.html",
   "manifest.webmanifest",
-  "assets/css/levelup.css?v=27",
-  "assets/js/content.js?v=27",
-  "assets/js/app.js?v=27",
+  "assets/css/levelup.css?v=28",
+  "assets/js/content.js?v=28",
+  "assets/js/app.js?v=28",
   "icons/icon-192.png",
   "icons/icon-512.png"
 ];

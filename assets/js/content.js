@@ -1183,7 +1183,7 @@ window.LU_CONTENT = {
           missions: [
             {
               id: "m1", type: "watch", title: "Your first formulas", e: ["Explore"],
-              video: null,
+              video: "clips/w4l3-m1.mp4", poster: "clips/w4l3-m1.jpg",
               cards: [
                 { pic: "🧮", text: "A FORMULA does a sum for you. Every formula starts with an equals sign: =" },
                 { pic: "➕➖✖️➗", text: "Use + to add and - to take away. Use * to times and / to divide." },
