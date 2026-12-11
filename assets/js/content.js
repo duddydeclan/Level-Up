@@ -1095,7 +1095,7 @@ window.LU_CONTENT = {
           missions: [
             {
               id: "m1", type: "watch", title: "Sorting and charts", e: ["Explore", "Evaluate"],
-              video: null,
+              video: "clips/w4l2-m1.mp4", poster: "clips/w4l2-m1.jpg",
               cards: [
                 { pic: "🏆⚽", text: "A league table is a spreadsheet. Each row is a team. Each column is a fact about the team." },
                 { pic: "🔃", text: "SORT puts the rows in order. Sort points from largest to smallest and the top team comes first." },
