@@ -1628,7 +1628,7 @@ window.LU_CONTENT = {
     missions: [
       {
         id: "k1", icon: "🎓", type: "watch", title: "What's next at KS4?", e: ["Explore"],
-        video: null,
+        video: "clips/ks4-k1.mp4", poster: "clips/ks4-k1.jpg",
         cards: [
           { pic: "🎓", text: "In Years 11 and 12, called KS4, you can study ICT for a real qualification." },
           { pic: "🏅", text: "Lots of schools offer an OCN NI award in IT. It's built from units, just like the badges you've earned in Level Up." },
