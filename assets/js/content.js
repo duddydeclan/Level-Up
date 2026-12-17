@@ -1492,7 +1492,7 @@ window.LU_CONTENT = {
           missions: [
             {
               id: "m1", type: "watch", title: "What is AI?", e: ["Explore", "Exchange"],
-              video: null,
+              video: "clips/w5l3-m1.mp4", poster: "clips/w5l3-m1.jpg",
               cards: [
                 { pic: "🤖", text: "AI stands for Artificial Intelligence. It's software that learns from examples, instead of being told every step." },
                 { pic: "🖼️🔍", text: "AI learns by finding patterns in lots and lots of examples." },
