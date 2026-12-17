@@ -1426,7 +1426,7 @@ window.LU_CONTENT = {
           missions: [
             {
               id: "m1", type: "watch", title: "Blocks and robots", e: ["Explore"],
-              video: null,
+              video: "clips/w5l2-m1.mp4", poster: "clips/w5l2-m1.jpg",
               cards: [
                 { pic: "🧱", text: "Block coding lets you build code by snapping blocks together. No typing needed." },
                 { pic: "⬆️↩️↪️", text: "Each block is one command, like move forward or turn left." },
